@@ -59,13 +59,17 @@ impl RequestPolicy {
 }
 
 /// Serve the runtime until Ctrl-C or SIGTERM, then stop accepting connections,
-/// bound the drain of existing HTTP streams, and close every Redis-backed
-/// session.
+/// bound the drain of existing HTTP streams, close Redis-backed sessions,
+/// and join the Redis workers.
 pub(crate) async fn run(
     runtime: ServerRuntime,
     config: &HttpConfig,
 ) -> Result<(), tower_mcp::BoxError> {
-    serve_with_shutdown(runtime, config, shutdown_signal()).await
+    let result =
+        serve_with_shutdown(runtime.router, &runtime.sessions, config, shutdown_signal()).await;
+    runtime.sessions.shutdown().await;
+    runtime.executor.shutdown(config.drain_timeout).await;
+    result
 }
 
 #[cfg(unix)]
@@ -99,7 +103,8 @@ async fn shutdown_signal() {
 }
 
 async fn serve_with_shutdown<F>(
-    runtime: ServerRuntime,
+    router: tower_mcp::McpRouter,
+    sessions: &ServerSessions,
     config: &HttpConfig,
     shutdown: F,
 ) -> Result<(), tower_mcp::BoxError>
@@ -107,12 +112,11 @@ where
     F: Future<Output = ()> + Send + 'static,
 {
     let protocols = ProtocolSupport::try_new(["2025-11-25", "2026-07-28"])?;
-    let sessions = runtime.sessions;
     let cleanup_interval = session_cleanup_interval(config.session_ttl);
     let session_config = SessionConfig::with_ttl(config.session_ttl)
         .max_sessions(config.max_sessions)
         .cleanup_interval(cleanup_interval);
-    let transport = HttpTransport::new(runtime.router)
+    let transport = HttpTransport::new(router)
         .protocol_support(protocols)
         .allowed_origins(config.allowed_origins.clone())
         // tower-mcp accepts arbitrary non-local Host values when its list is
@@ -154,7 +158,6 @@ where
     let result = drain_server(listener, app, shutdown, config.drain_timeout).await;
     let _ = reaper_stop.send(());
     let _ = reaper.await;
-    sessions.shutdown().await;
     result
 }
 

@@ -211,4 +211,5 @@ async fn standalone_round_trip_through_stdio_server() {
         .query_async::<()>(&mut connection)
         .await
         .expect("clean up stdio test keys");
+    client.shutdown().await.expect("shutdown stdio client");
 }

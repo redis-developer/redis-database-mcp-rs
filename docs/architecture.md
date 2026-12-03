@@ -364,6 +364,16 @@ timeouts, and idle lifetime. A background weak-reference reaper closes stale
 connections without waiting for another subscription request, while manager
 shutdown rejects creation, drains every session, and wakes pending reads.
 
+During graceful shutdown, HTTP stops accepting connections and uses its
+configured drain window before stopping the session reaper and closing Redis
+sessions. Stdio starts closing Redis sessions when input stops, so pending
+session reads can finish while stdio drains responses. Both transports await
+session cleanup and request drain before shutting down the main Redis executor.
+If Redis leaves an accepted pipeline batch waiting for a reply, HTTP waits up
+to its drain timeout for the executor and stdio waits up to its command timeout.
+Embedding hosts can follow the same sequence and call `DirectRedis::shutdown`
+or `DirectRedisCluster::shutdown` to join the workers across adapter clones.
+
 Finite ordinary MCP tool calls are intentional here. A cancelled
 `redis_pubsub_read` future does not consume a queued message, and finite polling
 works with clients that do not implement the evolving MCP task surface. MCP

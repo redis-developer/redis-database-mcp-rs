@@ -3,9 +3,9 @@
 //! Every transport serves the same assembled router: the executor, session
 //! managers, capability snapshot, and Tower-MCP router are constructed here
 //! exactly once from a resolved [`ServerConfig`], and shutdown releases the
-//! same session resources regardless of how the router was served.
+//! session resources and joins the executor workers for either transport.
 
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use redis_mcp::{
     DirectRedis, DirectRedisBlocking, DirectRedisCluster, DirectRedisMonitorSessions,
@@ -17,12 +17,31 @@ use tracing::warn;
 
 use crate::config::{ServerConfig, ServerTarget};
 
-/// The assembled server runtime: one router plus the session managers whose
-/// lifecycles outlive individual requests.
+/// The router and Redis resources whose lifecycles outlive individual requests.
 pub(crate) struct ServerRuntime {
     pub(crate) router: McpRouter,
     pub(crate) topology: &'static str,
     pub(crate) sessions: ServerSessions,
+    pub(crate) executor: ServerExecutor,
+}
+
+pub(crate) enum ServerExecutor {
+    Standalone(DirectRedis),
+    Cluster(DirectRedisCluster),
+}
+
+impl ServerExecutor {
+    pub(crate) async fn shutdown(&self, timeout: Duration) {
+        let drain = async {
+            match self {
+                Self::Standalone(executor) => executor.shutdown().await,
+                Self::Cluster(executor) => executor.shutdown().await,
+            }
+        };
+        if tokio::time::timeout(timeout, drain).await.is_err() {
+            warn!(?timeout, "Redis executor graceful shutdown timed out");
+        }
+    }
 }
 
 /// The session managers a transport must shut down when it stops serving.
@@ -105,7 +124,7 @@ impl ServerRuntime {
                     .map_err(|error| format!("cannot prepare transactions: {error}"))?;
                 let router = Self::assemble(
                     config,
-                    executor,
+                    executor.clone(),
                     capabilities,
                     pubsub_sessions.clone(),
                     blocking,
@@ -117,6 +136,7 @@ impl ServerRuntime {
                 Ok(Self {
                     router,
                     topology: "cluster",
+                    executor: ServerExecutor::Cluster(executor),
                     sessions: ServerSessions {
                         pubsub: pubsub_sessions,
                         monitor: None,
@@ -152,7 +172,7 @@ impl ServerRuntime {
                     .map_err(|error| format!("cannot prepare transactions: {error}"))?;
                 let router = Self::assemble(
                     config,
-                    executor,
+                    executor.clone(),
                     capabilities,
                     pubsub_sessions.clone(),
                     blocking,
@@ -162,6 +182,7 @@ impl ServerRuntime {
                 Ok(Self {
                     router,
                     topology: "standalone",
+                    executor: ServerExecutor::Standalone(executor),
                     sessions: ServerSessions {
                         pubsub: pubsub_sessions,
                         monitor: Some(monitor_sessions),

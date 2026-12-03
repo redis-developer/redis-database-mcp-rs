@@ -15,6 +15,7 @@ use redis_mcp::{
     UnavailableToolPolicy, tool_catalog, tool_names, tool_names_for, tool_names_for_capabilities,
 };
 use tower_mcp::client::{ChannelTransport, McpClient};
+use tower_mcp::error::{Error, ErrorCode};
 
 #[derive(Clone, Copy)]
 struct StubRedis;
@@ -9291,26 +9292,33 @@ async fn guidance_resources_and_prompts_are_readable_and_bundle_gated() {
             .contains("p99 spikes")
     );
 
-    // Without the guidance bundle, no prompts or resources are advertised.
+    // Without the guidance bundle, the server omits both capabilities and
+    // rejects their list methods.
     let bare = client_for_bundles(
         AccessMode::ReadOnly,
         [ToolBundle::Essentials],
         RawCommandPolicy::Disabled,
     )
     .await;
+    let capabilities = bare.server_info().await.expect("server info").capabilities;
+    assert!(capabilities.resources.is_none());
+    assert!(capabilities.prompts.is_none());
+
+    let resources_error = bare
+        .list_resources()
+        .await
+        .expect_err("resources/list requires the resources capability");
     assert!(
-        bare.list_resources()
-            .await
-            .expect("list bare resources")
-            .resources
-            .is_empty()
+        matches!(&resources_error, Error::JsonRpc(error) if error.code == ErrorCode::MethodNotFound.code()),
+        "{resources_error:?}"
     );
+    let prompts_error = bare
+        .list_prompts()
+        .await
+        .expect_err("prompts/list requires the prompts capability");
     assert!(
-        bare.list_prompts()
-            .await
-            .expect("list bare prompts")
-            .prompts
-            .is_empty()
+        matches!(&prompts_error, Error::JsonRpc(error) if error.code == ErrorCode::MethodNotFound.code()),
+        "{prompts_error:?}"
     );
 }
 

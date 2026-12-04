@@ -1432,7 +1432,7 @@ dependencies = [
 
 [[package]]
 name = "redis-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -1456,7 +1456,7 @@ dependencies = [
 
 [[package]]
 name = "redis-mcp-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "axum",

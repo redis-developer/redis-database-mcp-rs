@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1](https://github.com/redis-developer/redis-database-mcp-rs/compare/redis-mcp-v0.1.0...redis-mcp-v0.1.1) - 2026-12-04
+
+### Fixed
+
+- drain Redis clients on graceful server shutdown ([#155](https://github.com/redis-developer/redis-database-mcp-rs/pull/155))
+
+### Other
+
+- *(deps)* bump the rust-dependencies group across 1 directory with 10 updates ([#154](https://github.com/redis-developer/redis-database-mcp-rs/pull/154))
+
 ## [0.1.0](https://github.com/redis-developer/redis-database-mcp-rs/releases/tag/redis-mcp-v0.1.0) - 2026-10-22
 
 Initial release of the transport-independent Redis database MCP library. See

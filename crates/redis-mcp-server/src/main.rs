@@ -6,6 +6,8 @@ mod docs;
 mod http;
 mod runtime;
 
+use std::time::Duration;
+
 use clap::Parser;
 use tower_mcp::{ProtocolSupport, StdioTransport};
 use tracing::info;
@@ -36,20 +38,32 @@ async fn main() -> Result<(), tower_mcp::BoxError> {
     );
 
     match &resolved.transport {
-        ServerTransport::Stdio => run_stdio(runtime).await?,
+        ServerTransport::Stdio => run_stdio(runtime, resolved.command_timeout).await?,
         ServerTransport::Http(config) => http::run(runtime, config).await?,
     }
     Ok(())
 }
 
-async fn run_stdio(runtime: ServerRuntime) -> Result<(), tower_mcp::BoxError> {
+async fn run_stdio(
+    runtime: ServerRuntime,
+    command_timeout: Duration,
+) -> Result<(), tower_mcp::BoxError> {
     let protocols = ProtocolSupport::try_new(["2025-11-25", "2026-07-28"])?;
     let mut transport = StdioTransport::new(runtime.router).protocol_support(protocols);
     let handle = transport.handle();
-    let sessions = runtime.sessions;
-    tokio::spawn(async move {
-        handle.stopping().await;
-        sessions.shutdown().await;
-    });
-    transport.run().await.map_err(Into::into)
+    let (result, ()) = tokio::join!(
+        async {
+            let result = transport.run().await;
+            // Also wake the cleanup future if an output error bypassed the
+            // transport's stopping notification.
+            drop(transport);
+            result
+        },
+        async {
+            handle.stopping().await;
+            runtime.sessions.shutdown().await;
+        },
+    );
+    runtime.executor.shutdown(command_timeout).await;
+    result.map_err(Into::into)
 }

@@ -1,8 +1,9 @@
 #![cfg(unix)]
 
-use std::{io, net::TcpListener};
+use std::{io, net::TcpListener, process::Stdio, time::Duration};
 
 use redis_server_wrapper::{Error as RedisServerError, RedisCluster, RedisClusterHandle};
+use tokio::io::AsyncReadExt;
 use tower_mcp::client::{McpClient, StdioClientTransport};
 
 struct TestCluster {
@@ -135,10 +136,17 @@ async fn cluster_round_trip_through_stdio_server() {
         arguments.push("--cluster-url".to_string());
         arguments.push(seed_url.clone());
     }
-    let argument_refs = arguments.iter().map(String::as_str).collect::<Vec<_>>();
-    let transport = StdioClientTransport::spawn(binary, &argument_refs)
+    let mut command = tokio::process::Command::new(binary);
+    command
+        .args(arguments)
+        .env("RUST_LOG", "redis_mcp_server=warn,redis_tower=warn")
+        .stderr(Stdio::piped());
+    let mut transport = StdioClientTransport::spawn_command(&mut command)
         .await
         .expect("spawn cluster-aware redis-mcp-server");
+    let mut stderr = transport
+        .take_stderr()
+        .expect("piped Cluster server stderr");
     let client = McpClient::connect(transport)
         .await
         .expect("connect Cluster stdio client");
@@ -180,14 +188,14 @@ async fn cluster_round_trip_through_stdio_server() {
         .structured_content
         .expect("structured Cluster Pub/Sub read");
     assert_eq!(messages["messages"][0]["payload"]["value"], "cluster-stdio");
-    client
+    let close = client
         .call_tool(
             "redis_pubsub_close",
             serde_json::json!({"session_id": session_id}),
         )
         .await
         .expect("close Cluster session");
-
+    assert!(!close.is_error, "{close:?}");
     let key = format!("redis-mcp-server:{{stdio}}:{}", std::process::id());
     let set = client
         .call_tool(
@@ -208,4 +216,31 @@ async fn cluster_round_trip_through_stdio_server() {
         .structured_content
         .expect("structured Cluster GET");
     assert_eq!(get["value"], "over-cluster-stdio");
+
+    // Leave the Cluster Pub/Sub session open for server shutdown.
+    let subscription = client
+        .call_tool(
+            "redis_subscribe",
+            serde_json::json!({"subscriptions": [{"value": channel}]}),
+        )
+        .await
+        .expect("open Cluster session for shutdown");
+    assert!(!subscription.is_error, "{subscription:?}");
+
+    let mut logs = String::new();
+    let (shutdown, read) = tokio::time::timeout(Duration::from_secs(15), async {
+        tokio::join!(client.shutdown(), stderr.read_to_string(&mut logs))
+    })
+    .await
+    .expect("Cluster stdio shutdown timed out");
+    shutdown.expect("shutdown Cluster stdio client");
+    read.expect("read Cluster stdio server stderr");
+    assert!(
+        !logs.contains("AutoPipelineService dropped without calling shutdown"),
+        "{logs}"
+    );
+    assert!(
+        !logs.contains("Redis executor graceful shutdown timed out"),
+        "{logs}"
+    );
 }

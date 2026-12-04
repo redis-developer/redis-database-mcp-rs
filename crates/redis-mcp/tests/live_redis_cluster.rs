@@ -12,9 +12,9 @@ use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use redis_mcp::{
     AccessMode, CapabilityStatus, DirectRedis, DirectRedisBlocking, DirectRedisCluster,
     DirectRedisPubSubSessionManager, DirectRedisTransactions, NativeRedisInvocation,
-    PubSubSessionLimits, PubSubSessionManager, RawCommandPolicy, RedisDeployment, RedisExecutor,
-    RedisInvocationEngine, RedisMcp, RedisModule, RedisTransactionEngine, RedisTransactionOutcome,
-    RedisTransactionRequest, RedisValue, RedisVersion, ToolBundle,
+    PubSubSessionLimits, PubSubSessionManager, RawCommandPolicy, RedisDeployment, RedisErrorKind,
+    RedisExecutor, RedisInvocationEngine, RedisMcp, RedisModule, RedisTransactionEngine,
+    RedisTransactionOutcome, RedisTransactionRequest, RedisValue, RedisVersion, ToolBundle,
 };
 use redis_server_wrapper::{Error as RedisServerError, RedisCluster, RedisClusterHandle};
 use tower_mcp::{
@@ -23,6 +23,34 @@ use tower_mcp::{
 };
 
 static CLUSTER_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+#[tokio::test]
+async fn cluster_shutdown_closes_live_adapter_clones() {
+    let _cluster_guard = CLUSTER_TEST_LOCK.lock().await;
+    let Some(cluster) = TestCluster::start().await else {
+        return;
+    };
+    let client = DirectRedisCluster::connect(&cluster.seed_urls)
+        .await
+        .unwrap();
+    let clone = client.clone();
+    let invocation = RedisInvocationEngine::builder(clone.clone())
+        .raw_command_policy(RawCommandPolicy::Classified)
+        .build();
+    let get = || NativeRedisInvocation::new("GET").arg("redis-mcp:shutdown-test");
+    invocation
+        .invoke(get())
+        .await
+        .expect("execute before shutdown");
+
+    tokio::time::timeout(Duration::from_secs(5), async {
+        tokio::join!(client.shutdown(), clone.shutdown());
+    })
+    .await
+    .expect("drain Cluster workers");
+    let error = invocation.invoke(get()).await.expect_err("clone is closed");
+    assert_eq!(error.kind(), RedisErrorKind::Connection);
+}
 
 #[tokio::test]
 async fn durable_handoffs_keep_every_atomic_operation_in_one_cluster_slot() {

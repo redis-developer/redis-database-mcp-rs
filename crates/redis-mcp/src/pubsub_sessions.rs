@@ -514,6 +514,26 @@ struct DirectConnection {
     kind: PubSubSubscriptionKind,
 }
 
+impl DirectConnection {
+    async fn shutdown(self) {
+        // Session close can be cancelled by the transport's request deadline.
+        // Keep draining after the connection has been removed from the session.
+        tokio::spawn(async move {
+            for pump in self.pumps.values() {
+                pump.task.abort();
+            }
+            for mut pump in self.pumps.into_values() {
+                let _ = (&mut pump.task).await;
+            }
+            if let Some(cluster) = self.cluster {
+                cluster.shutdown().await;
+            }
+        })
+        .await
+        .expect("Pub/Sub shutdown task failed");
+    }
+}
+
 struct PubSubPump {
     commands: tokio::sync::mpsc::Sender<Unsubscribe>,
     task: tokio::task::JoinHandle<()>,
@@ -946,8 +966,11 @@ impl DirectSession {
 
     async fn close_connection(&self) {
         self.closed.store(true, Ordering::Release);
-        self.connection.lock().await.take();
         self.buffer.notify.notify_one();
+        let connection = self.connection.lock().await.take();
+        if let Some(connection) = connection {
+            connection.shutdown().await;
+        }
     }
 }
 
@@ -981,6 +1004,8 @@ impl PubSubSessionManager for DirectRedisPubSubSessionManager {
 
         let mut sessions = self.inner.sessions.write().await;
         if self.inner.shutting_down.load(Ordering::Acquire) {
+            drop(sessions);
+            connection.shutdown().await;
             return Err(PubSubSessionError::new(
                 PubSubSessionErrorKind::ShuttingDown,
                 "Pub/Sub session manager is shutting down",

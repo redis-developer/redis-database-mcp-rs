@@ -2,6 +2,7 @@ use std::{process::Stdio, time::Duration};
 
 use reqwest::{Client as HttpClient, StatusCode, header};
 use serde_json::{Value, json};
+use tokio::io::AsyncReadExt;
 use tower_mcp::client::{HttpClientTransport, McpClient, StdioClientTransport};
 
 #[cfg(unix)]
@@ -126,10 +127,10 @@ impl HttpServer {
                 "REDIS_MCP_HTTP_BEARER_TOKENS",
                 format!("{TOKEN_A},{TOKEN_B}"),
             )
-            .env("RUST_LOG", "redis_mcp_server=warn")
+            .env("RUST_LOG", "redis_mcp_server=warn,redis_tower=warn")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::inherit())
+            .stderr(Stdio::piped())
             .kill_on_drop(true);
         let mut child = command.spawn().expect("spawn HTTP server");
 
@@ -159,11 +160,27 @@ impl HttpServer {
         #[cfg(not(unix))]
         self.child.start_kill().expect("stop HTTP server");
 
-        let status = tokio::time::timeout(Duration::from_secs(15), self.child.wait())
-            .await
-            .expect("HTTP server shutdown timed out")
-            .expect("wait for HTTP server");
-        assert!(status.success(), "HTTP server shutdown failed: {status}");
+        let mut stderr = self.child.stderr.take().expect("piped HTTP server stderr");
+        let mut logs = String::new();
+        let (status, read) = tokio::time::timeout(Duration::from_secs(15), async {
+            tokio::join!(self.child.wait(), stderr.read_to_string(&mut logs))
+        })
+        .await
+        .expect("HTTP server shutdown timed out");
+        read.expect("read HTTP server stderr");
+        let status = status.expect("wait for HTTP server");
+        assert!(
+            status.success(),
+            "HTTP server shutdown failed: {status}: {logs}"
+        );
+        assert!(
+            !logs.contains("AutoPipelineService dropped without calling shutdown"),
+            "{logs}"
+        );
+        assert!(
+            !logs.contains("Redis executor graceful shutdown timed out"),
+            "{logs}"
+        );
     }
 }
 

@@ -579,6 +579,13 @@ impl DirectRedis {
         Self { connection }
     }
 
+    /// Stop admission on every clone, drain accepted commands, and join the
+    /// shared Redis worker. Call after stopping the host's request intake.
+    /// Repeated or concurrent calls wait for the same worker to exit.
+    pub async fn shutdown(&self) {
+        self.connection.shutdown_handle().shutdown().await;
+    }
+
     /// Discover the target's Redis version, deployment mode, known modules,
     /// and commands used by this library under a bounded total timeout.
     pub async fn discover_capabilities(&self) -> Result<RedisCapabilities, RedisError> {
@@ -616,7 +623,7 @@ impl RedisExecutor for DirectRedis {
 /// in MCP tool schemas.
 #[derive(Clone)]
 pub struct DirectRedisCluster {
-    connection: MultiplexedClusterClient,
+    connection: Arc<tokio::sync::RwLock<Option<MultiplexedClusterClient>>>,
 }
 
 impl DirectRedisCluster {
@@ -635,13 +642,36 @@ impl DirectRedisCluster {
             .map(|url| Target::parse(url.as_ref()))
             .collect::<Result<Vec<_>, _>>()?;
         let connection = connect_cluster(&targets).await?;
-        Ok(Self { connection })
+        Ok(Self::from_multiplexed_client(connection))
     }
 
     /// Wrap an existing redis-tower Cluster client. Its authentication,
     /// protocol, routing, and lifecycle settings remain caller-owned.
+    /// Transfer the last raw client handle to let this adapter shut down
+    /// its workers. Cloning the adapter itself shares that one handle.
     pub fn from_multiplexed_client(connection: MultiplexedClusterClient) -> Self {
-        Self { connection }
+        Self {
+            connection: Arc::new(tokio::sync::RwLock::new(Some(connection))),
+        }
+    }
+
+    /// Stop admission on every adapter clone, wait for active commands, and
+    /// drain the Redis Cluster node workers. Call after stopping the host's
+    /// request intake. Release any separately retained redis-tower client
+    /// clones first.
+    /// Repeated or concurrent calls wait for the same shutdown to finish.
+    pub async fn shutdown(&self) {
+        let connection = Arc::clone(&self.connection);
+        // Keep the write guard until shutdown finishes. The task owns the
+        // drain so cancellation of any caller cannot interrupt it.
+        tokio::spawn(async move {
+            let mut connection = connection.write().await;
+            if let Some(client) = connection.take() {
+                client.shutdown().await;
+            }
+        })
+        .await
+        .expect("Redis Cluster shutdown task failed");
     }
 
     /// Discover capabilities through the cluster adapter and mark the target
@@ -1109,8 +1139,12 @@ async fn execute_cluster_command(
 #[async_trait]
 impl RedisExecutor for DirectRedisCluster {
     async fn execute(&self, command: RedisCommand) -> Result<RedisValue, RedisError> {
+        let connection = self.connection.read().await;
+        let client = connection
+            .as_ref()
+            .ok_or_else(|| RedisError::from(redis_tower_core::RedisError::ConnectionClosed))?;
         validate_cluster_command_slots(&command)?;
-        execute_cluster_command(&self.connection, command).await
+        execute_cluster_command(client, command).await
     }
 }
 
@@ -1148,6 +1182,78 @@ mod tests {
             let mut command = RedisCommand::new("transport_test", AccessMode::Full, name);
             command.args(args.iter().copied());
             command
+        }
+
+        #[tokio::test]
+        async fn standalone_shutdown_joins_worker_with_live_clone() {
+            let Some((_server, _directory, url)) = server().await else {
+                return;
+            };
+            let client = DirectRedis::connect(&url).await.unwrap();
+            let clone = client.clone();
+            let shutdown = client.connection.shutdown_handle();
+            let RedisValue::Integer(id) = clone.execute(command("CLIENT", &[b"ID"])).await.unwrap()
+            else {
+                panic!("expected client ID");
+            };
+            let mut admin = redis::Client::open(url)
+                .unwrap()
+                .get_multiplexed_async_connection()
+                .await
+                .unwrap();
+            let pending = tokio::spawn({
+                let clone = clone.clone();
+                async move {
+                    clone
+                        .execute(command("BLPOP", &[b"shutdown-test", b"5"]))
+                        .await
+                }
+            });
+            tokio::time::timeout(Duration::from_secs(2), async {
+                loop {
+                    let info: String = redis::cmd("CLIENT")
+                        .arg(("LIST", "ID", id))
+                        .query_async(&mut admin)
+                        .await
+                        .unwrap();
+                    if info
+                        .split_ascii_whitespace()
+                        .any(|field| field == "cmd=blpop")
+                    {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+            })
+            .await
+            .expect("Redis accepted the pending command");
+
+            let ((), response) = tokio::time::timeout(Duration::from_secs(5), async {
+                tokio::join!(client.shutdown(), async {
+                    while !shutdown.is_shutdown_requested() {
+                        tokio::task::yield_now().await;
+                    }
+                    redis::cmd("LPUSH")
+                        .arg(("shutdown-test", "value"))
+                        .query_async::<()>(&mut admin)
+                        .await
+                        .unwrap();
+                    pending.await.unwrap().unwrap()
+                })
+            })
+            .await
+            .expect("join standalone worker");
+
+            assert_eq!(
+                response,
+                RedisValue::Array(vec![
+                    RedisValue::BulkString(b"shutdown-test".to_vec()),
+                    RedisValue::BulkString(b"value".to_vec()),
+                ])
+            );
+            assert!(shutdown.is_finished());
+            let error = clone.execute(command("PING", &[])).await.unwrap_err();
+            assert_eq!(error.kind(), RedisErrorKind::Connection);
         }
 
         #[tokio::test]

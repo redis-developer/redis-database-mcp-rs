@@ -152,11 +152,22 @@ pub struct RedisMcp;
 
 impl RedisMcp {
     /// Start a router builder around a host-supplied command executor.
+    ///
+    /// The builder starts from the members of [`ToolBundle::DEFAULTS`] that
+    /// are compiled into this build, so a reduced Cargo feature set yields a
+    /// smaller default surface. A bundle selected with
+    /// [`RedisMcpBuilder::bundle`] or [`RedisMcpBuilder::bundles`] must be
+    /// compiled, or [`RedisMcpBuilder::try_build`] returns
+    /// [`RedisMcpBuildError::BundleNotCompiled`].
     pub fn builder(executor: impl RedisExecutor) -> RedisMcpBuilder {
         RedisMcpBuilder {
             executor: Arc::new(executor),
             access: AccessMode::ReadOnly,
-            bundles: ToolBundle::DEFAULTS.iter().copied().collect(),
+            bundles: ToolBundle::DEFAULTS
+                .iter()
+                .copied()
+                .filter(|bundle| bundle.is_compiled())
+                .collect(),
             families: None,
             raw_command_policy: RawCommandPolicy::Disabled,
             command_timeout: DEFAULT_COMMAND_TIMEOUT,
@@ -207,6 +218,18 @@ pub struct RedisMcpBuilder {
 }
 
 impl RedisMcpBuilder {
+    /// Enable the bundle served by a backend the host just supplied.
+    ///
+    /// A host may wire the same backends into every build, including one
+    /// whose Cargo features omit the bundle. Supplying a backend is not an
+    /// explicit bundle selection, so it enables the bundle only where it is
+    /// compiled instead of failing the build.
+    fn enable_backend_bundle(&mut self, bundle: ToolBundle) {
+        if bundle.is_compiled() {
+            self.bundles.insert(bundle);
+        }
+    }
+
     /// Replace the durable handoff namespace, sharding, and payload bounds.
     #[cfg(feature = "coordination")]
     pub fn coordination_config(mut self, config: CoordinationConfig) -> Self {
@@ -223,7 +246,9 @@ impl RedisMcpBuilder {
     /// Replace the enabled non-raw tool bundles.
     ///
     /// Raw command execution remains governed by its separate opt-in even
-    /// though its catalog metadata belongs to [`ToolBundle::Raw`].
+    /// though its catalog metadata belongs to [`ToolBundle::Raw`]. Every
+    /// selected bundle must be compiled into this build; see
+    /// [`ToolBundle::is_compiled`].
     pub fn bundles(mut self, bundles: impl IntoIterator<Item = ToolBundle>) -> Self {
         self.bundles = bundles.into_iter().collect();
         self.families = None;
@@ -231,6 +256,9 @@ impl RedisMcpBuilder {
     }
 
     /// Add one non-raw tool bundle to the current selection.
+    ///
+    /// The bundle must be compiled into this build; see
+    /// [`ToolBundle::is_compiled`].
     pub fn bundle(mut self, bundle: ToolBundle) -> Self {
         self.bundles.insert(bundle);
         self
@@ -313,17 +341,17 @@ impl RedisMcpBuilder {
     /// The manager is independent of [`RedisExecutor`], because subscription
     /// sessions require dedicated connections and a longer lifecycle than one
     /// request/response command. This method also enables
-    /// [`ToolBundle::Sessions`].
+    /// [`ToolBundle::Sessions`] when the `sessions` feature is compiled.
     pub fn pubsub_sessions(mut self, manager: impl PubSubSessionManager) -> Self {
         self.pubsub_sessions = Some(Arc::new(manager));
-        self.bundles.insert(ToolBundle::Sessions);
+        self.enable_backend_bundle(ToolBundle::Sessions);
         self
     }
 
     /// Enable Pub/Sub sessions with a shared manager trait object.
     pub fn shared_pubsub_sessions(mut self, manager: Arc<dyn PubSubSessionManager>) -> Self {
         self.pubsub_sessions = Some(manager);
-        self.bundles.insert(ToolBundle::Sessions);
+        self.enable_backend_bundle(ToolBundle::Sessions);
         self
     }
 
@@ -333,17 +361,17 @@ impl RedisMcpBuilder {
     /// The executor is independent of [`RedisExecutor`], because a blocking
     /// wait must hold one dedicated connection per call rather than a pooled
     /// request/response command. This method also enables
-    /// [`ToolBundle::Sessions`].
+    /// [`ToolBundle::Sessions`] when the `sessions` feature is compiled.
     pub fn blocking(mut self, executor: impl RedisBlockingExecutor) -> Self {
         self.blocking = Some(Arc::new(executor));
-        self.bundles.insert(ToolBundle::Sessions);
+        self.enable_backend_bundle(ToolBundle::Sessions);
         self
     }
 
     /// Enable finite blocking operations with a shared executor trait object.
     pub fn shared_blocking(mut self, executor: Arc<dyn RedisBlockingExecutor>) -> Self {
         self.blocking = Some(executor);
-        self.bundles.insert(ToolBundle::Sessions);
+        self.enable_backend_bundle(ToolBundle::Sessions);
         self
     }
 
@@ -377,17 +405,18 @@ impl RedisMcpBuilder {
     ///
     /// The manager is independent of [`RedisExecutor`], because MONITOR
     /// converts a dedicated connection into an indefinite server-push stream.
-    /// This method also enables [`ToolBundle::Sessions`].
+    /// This method also enables [`ToolBundle::Sessions`] when the `sessions`
+    /// feature is compiled.
     pub fn monitor_sessions(mut self, manager: impl MonitorSessionManager) -> Self {
         self.monitor_sessions = Some(Arc::new(manager));
-        self.bundles.insert(ToolBundle::Sessions);
+        self.enable_backend_bundle(ToolBundle::Sessions);
         self
     }
 
     /// Enable MONITOR sessions with a shared manager trait object.
     pub fn shared_monitor_sessions(mut self, manager: Arc<dyn MonitorSessionManager>) -> Self {
         self.monitor_sessions = Some(manager);
-        self.bundles.insert(ToolBundle::Sessions);
+        self.enable_backend_bundle(ToolBundle::Sessions);
         self
     }
 
@@ -399,17 +428,18 @@ impl RedisMcpBuilder {
     /// request/response command. Transactions execute argv-shaped nested
     /// commands, so they additionally require the raw command policy and full
     /// access, exactly like the `redis_command` escape hatch. This method also
-    /// enables [`ToolBundle::Transactions`].
+    /// enables [`ToolBundle::Transactions`] when the `transactions` feature is
+    /// compiled.
     pub fn transactions(mut self, executor: impl RedisTransactionExecutor) -> Self {
         self.transactions = Some(Arc::new(executor));
-        self.bundles.insert(ToolBundle::Transactions);
+        self.enable_backend_bundle(ToolBundle::Transactions);
         self
     }
 
     /// Enable transactions with a shared executor trait object.
     pub fn shared_transactions(mut self, executor: Arc<dyn RedisTransactionExecutor>) -> Self {
         self.transactions = Some(executor);
-        self.bundles.insert(ToolBundle::Transactions);
+        self.enable_backend_bundle(ToolBundle::Transactions);
         self
     }
 
@@ -494,6 +524,9 @@ impl RedisMcpBuilder {
             && self.access != AccessMode::Full
         {
             return Err(RedisMcpBuildError::RawCommandsRequireFullAccess);
+        }
+        if let Some(bundle) = self.bundles.iter().find(|bundle| !bundle.is_compiled()) {
+            return Err(RedisMcpBuildError::BundleNotCompiled(*bundle));
         }
         let invocation_enabled = self.bundles.contains(&ToolBundle::Invocation);
         if invocation_enabled && !self.raw_command_policy.is_enabled() {
@@ -714,6 +747,10 @@ pub enum RedisMcpBuildError {
     /// A precise runtime family selection referenced a handler family omitted
     /// from this crate's Cargo feature set.
     FamilyNotCompiled(ToolFamily),
+    /// An explicitly selected bundle has no surface in this crate's Cargo
+    /// feature set. See [`ToolBundle::feature_name`] for the feature to
+    /// enable.
+    BundleNotCompiled(ToolBundle),
 }
 
 impl std::fmt::Display for RedisMcpBuildError {
@@ -763,6 +800,16 @@ impl std::fmt::Display for RedisMcpBuildError {
                 "the {family} family requires the `{}` Cargo feature",
                 family.feature_name()
             ),
+            Self::BundleNotCompiled(bundle) => match bundle.feature_name() {
+                Some(feature) => write!(
+                    formatter,
+                    "the {bundle} bundle requires the `{feature}` Cargo feature"
+                ),
+                None => write!(
+                    formatter,
+                    "the {bundle} bundle has no command family compiled into this build"
+                ),
+            },
         }
     }
 }

@@ -37,10 +37,29 @@ let router = RedisMcp::builder(redis)
     .build();
 
 // Merge `router` into the host's McpRouter, then select a transport there.
-# let _ = router;
+let app = redis_mcp::tower_mcp::McpRouter::new().merge(router);
+# let _ = app;
 # Ok(())
 # }
 ```
+
+### tower-mcp and redis-tower versions
+
+`build` returns a tower-mcp 0.30 `McpRouter`. That release is re-exported as
+`redis_mcp::tower_mcp`, so merging routers needs no direct `tower-mcp`
+dependency. If the host needs extra tower-mcp features, request them on the
+same minor version and Cargo unifies them into the one copy of the crate:
+
+```toml
+tower-mcp = { version = "0.30", features = ["http"] }
+```
+
+A different minor version yields a second, incompatible `McpRouter` type.
+
+`redis_mcp::redis_tower`, `redis_mcp::redis_tower_cluster` and
+`redis_mcp::redis_tower_core` re-export the redis-tower 0.1 crates behind
+`from_multiplexed_client` and the `RedisCommand`, `RedisValue` and `RedisError`
+conversions.
 
 The `custom_executor` example shows the seam for redisctl or another host that
 already owns its Redis connection lifecycle. The `native_argv` example shows

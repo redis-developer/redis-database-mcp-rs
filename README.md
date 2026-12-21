@@ -70,8 +70,7 @@ families are mounted in one builder pass and therefore share one executor,
 capability snapshot, output budget, and session lifecycle:
 
 ```rust,ignore
-use redis_mcp::{AccessMode, RedisMcp, families};
-use tower_mcp::McpRouter;
+use redis_mcp::{AccessMode, RedisMcp, families, tower_mcp::McpRouter};
 
 let redis = RedisMcp::builder(executor)
     .access(AccessMode::ReadWrite)
@@ -85,6 +84,14 @@ let app = McpRouter::new()
     .server_info("redisctl", "1.0")
     .merge(redis);
 ```
+
+`RedisMcpBuilder::build` returns a tower-mcp 0.30 `McpRouter`. The crate
+re-exports that release as `redis_mcp::tower_mcp`, so a host can merge routers
+without its own `tower-mcp` dependency. A host that needs extra tower-mcp
+features requests them on the same minor version, for example
+`tower-mcp = { version = "0.30", features = ["http"] }`, and Cargo unifies them
+into the one copy of the crate. Any other minor version produces a second,
+incompatible `McpRouter` type.
 
 The existing `bundles(...)` API remains the convenient compatibility and
 standalone-server assembly path. See
@@ -595,7 +602,9 @@ decided. Host-supplied `RedisValue::Attribute` values continue to work.
 
 For hosts wrapping an existing client, use
 `DirectRedis::from_multiplexed_client` or
-`DirectRedisCluster::from_multiplexed_client`. These replace the old redis-rs
+`DirectRedisCluster::from_multiplexed_client`. Their client types come from
+the re-exported `redis_mcp::redis_tower` and `redis_mcp::redis_tower_cluster`
+crates, so the host builds against the same redis-tower release. These replace the old redis-rs
 connection constructors. Blocking and transaction adapters accept target URLs
 and open a fresh connection per operation. The redis-rs dependency is now used
 only by tests as an independent seeding client and decoding oracle.

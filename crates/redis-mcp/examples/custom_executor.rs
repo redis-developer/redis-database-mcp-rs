@@ -5,9 +5,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use redis_mcp::{
     AccessMode, RedisCapabilities, RedisCommand, RedisDeployment, RedisError, RedisErrorKind,
-    RedisExecutor, RedisMcp, RedisValue, RedisVersion, families,
+    RedisExecutor, RedisMcp, RedisValue, RedisVersion, families, tower_mcp::McpRouter,
 };
-use tower_mcp::McpRouter;
 
 /// A host-owned connection abstraction. In redisctl this layer can resolve a
 /// profile, use its connection cache, and record audit/telemetry data.

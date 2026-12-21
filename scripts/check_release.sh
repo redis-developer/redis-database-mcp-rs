@@ -74,13 +74,25 @@ consumer_dir="$work_dir/library-consumer"
 cp -R "$repo_root/release-tests/library-consumer" "$consumer_dir"
 consumer_manifest="$consumer_dir/Cargo.toml"
 
+# The fixture pins an exact redis-mcp version and sits outside the workspace,
+# so a release bump does not reach it. Point the copy at the extracted package
+# directly; otherwise a stale pin would resolve the published crate instead.
+# The path is relative to the copied manifest, which keeps the temporary
+# directory's own characters out of the sed expression.
+library_path="../extracted/${library_dir##*/}"
+sed "s|^redis-mcp = { version = \"[^\"]*\"|redis-mcp = { path = \"$library_path\"|" \
+  "$repo_root/release-tests/library-consumer/Cargo.toml" > "$consumer_manifest"
+if ! grep -Fq "redis-mcp = { path = \"$library_path\"" "$consumer_manifest"; then
+  echo "could not point the library consumer at the extracted package" >&2
+  exit 1
+fi
+
 echo "==> Compiling clean-room library consumers"
 for feature in minimal library-default library-full; do
   cargo check \
     --manifest-path "$consumer_manifest" \
     --no-default-features \
-    --features "$feature" \
-    --config "$patch_arg"
+    --features "$feature"
 done
 
 echo "==> Compiling packaged server surfaces"

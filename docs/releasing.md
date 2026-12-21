@@ -33,6 +33,23 @@ to crates.io with the `CARGO_REGISTRY_TOKEN` repository secret. crates.io only
 allows a trusted publisher on a crate that already exists, so the first
 publish needs the token.
 
+## Public dependencies
+
+`redis-mcp` re-exports `tower_mcp`, `redis_tower`, `redis_tower_cluster` and
+`redis_tower_core` because their types appear in its public API. A
+semver-incompatible bump of any of them (a new minor while they are 0.x) is a
+breaking `redis-mcp` release:
+
+- mark the commit as breaking (`!` or a `BREAKING CHANGE:` footer) so
+  release-plz proposes the right version;
+- update the versions named in `README.md`, `crates/redis-mcp/README.md` and
+  the crate-level docs in `crates/redis-mcp/src/lib.rs`; and
+- add a migration note telling hosts which version to move to.
+
+The clean-room consumer in `release-tests/library-consumer` has no direct
+`tower-mcp` dependency and merges routers through the re-export, so the
+package gate fails if the re-export goes missing.
+
 ## Prerequisites
 
 - use the Rust toolchain declared by `workspace.package.rust-version`;

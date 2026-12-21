@@ -53,8 +53,12 @@ jobs:
         run: >-
           cargo test -p redis-mcp --no-default-features --features strings
           --test family_composition
-      - name: Check empty feature set
-        run: cargo check -p redis-mcp --no-default-features
+      - name: Test bundle checks without cross-cutting features
+        run: >-
+          cargo test -p redis-mcp --no-default-features --features keyspace
+          --test family_composition
+      - name: Test empty feature set
+        run: cargo test -p redis-mcp --no-default-features --test family_composition
       - name: Test default feature composition
         run: cargo test -p redis-mcp --test family_composition
 
@@ -252,6 +256,15 @@ jobs:
             echo "expected startup to fail for an uncompiled bundle"; exit 1
           fi
           echo "$output" | grep -q "not compiled into this binary"
+      - name: Slim server rejects transactions it was built without
+        run: |
+          set -o pipefail
+          if output=$(cargo run --quiet -p redis-mcp-server --no-default-features \
+            --features keyspace,strings,hashes,diagnostics -- \
+            --access full --raw --transactions --stdio 2>&1); then
+            echo "expected startup to fail for uncompiled transactions"; exit 1
+          fi
+          echo "$output" | grep -q "transactions bundle is not compiled into this binary"
       - name: Slim server rejects documentation serving when not compiled
         run: |
           if output=$(cargo run --quiet -p redis-mcp-server --no-default-features \

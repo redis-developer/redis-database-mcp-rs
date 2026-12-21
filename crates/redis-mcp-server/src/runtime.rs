@@ -80,11 +80,13 @@ impl ServerRuntime {
         // silently serving a smaller surface would read as success. Checked
         // before any connection is dialed so slim misconfiguration fails
         // instantly and offline.
-        for bundle in &config.bundles {
-            let compiled = redis_mcp::tool_catalog()
-                .iter()
-                .any(|tool| tool.bundle == *bundle && tool.is_compiled());
-            if !compiled {
+        // `--transactions` is a separate switch from `--enable-bundle`, but it
+        // is just as explicit, so it gets the same check.
+        let transactions = config
+            .transactions
+            .then_some(&redis_mcp::ToolBundle::Transactions);
+        for bundle in config.bundles.iter().chain(transactions) {
+            if !bundle.is_compiled() {
                 return Err(format!(
                     "the {bundle} bundle is not compiled into this binary; rebuild with the `{bundle}` Cargo feature (or without --no-default-features)"
                 )

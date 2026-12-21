@@ -163,6 +163,9 @@ impl ToolBundle {
     ///
     /// Guidance contributes prompts and resources rather than tools, so it
     /// rides in the default surface without consuming tool budget.
+    ///
+    /// A builder starts from the members of this list that are compiled into
+    /// the current build; see [`ToolBundle::is_compiled`].
     pub const DEFAULTS: &'static [Self] = &[
         Self::Essentials,
         Self::DataStructures,
@@ -206,6 +209,43 @@ impl ToolBundle {
             Self::Guidance => "guidance",
             Self::Invocation => "invocation",
             Self::Raw => "raw",
+        }
+    }
+
+    /// The Cargo feature that gates this bundle, when exactly one does.
+    ///
+    /// [`ToolBundle::Essentials`] and [`ToolBundle::DataStructures`] span
+    /// several command-family features, and [`ToolBundle::Invocation`] and
+    /// [`ToolBundle::Raw`] are always compiled, so they return `None`.
+    pub const fn feature_name(self) -> Option<&'static str> {
+        match self {
+            Self::Json => Some("json"),
+            Self::Search => Some("search"),
+            Self::TimeSeries => Some("timeseries"),
+            Self::Diagnostics => Some("diagnostics"),
+            Self::Sessions => Some("sessions"),
+            Self::Transactions => Some("transactions"),
+            Self::Scripting => Some("scripting"),
+            Self::Admin => Some("admin"),
+            Self::Bulk => Some("bulk"),
+            Self::Coordination => Some("coordination"),
+            Self::Guidance => Some("guidance"),
+            Self::Essentials | Self::DataStructures | Self::Invocation | Self::Raw => None,
+        }
+    }
+
+    /// Whether the current build includes any of this bundle's surface.
+    ///
+    /// A bundle that spans several command families counts as compiled when
+    /// at least one of its tools is. Use [`RedisMcpBuilder::families`] for a
+    /// selection that must match the Cargo feature set exactly.
+    ///
+    /// [`RedisMcpBuilder::families`]: crate::RedisMcpBuilder::families
+    pub fn is_compiled(self) -> bool {
+        match self {
+            // Guidance registers prompts and resources, not catalog tools.
+            Self::Guidance => cfg!(feature = "guidance"),
+            _ => tool_catalog().iter().any(|tool| tool.bundle == self),
         }
     }
 }

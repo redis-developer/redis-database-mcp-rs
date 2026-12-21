@@ -99,9 +99,10 @@ remove the version requirement at the merge point.
 
 A Tower-MCP upgrade that prevents a consumer from merging routers is therefore
 a public compatibility change for this crate and must be called out in release
-notes. redisctl's current Tower-MCP 0.8.2 line cannot merge this crate's 0.19
-router; redisctl must move to the compatible line before integration. This
-repository does not carry a compatibility copy of Tower-MCP types.
+notes. The crate re-exports its Tower-MCP release as `redis_mcp::tower_mcp` so
+a host can name the matching `McpRouter` without tracking the version itself;
+a host with its own Tower-MCP dependency must stay on the same minor line.
+This repository does not carry a compatibility copy of Tower-MCP types.
 
 ## Target selection and the future redisctl adapter
 

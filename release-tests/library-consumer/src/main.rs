@@ -1,8 +1,27 @@
 use async_trait::async_trait;
 use redis_mcp::{
-    AccessMode, RedisCommand, RedisDeployment, RedisError, RedisErrorKind, RedisExecutor,
-    RedisMcp, RedisValue, ToolFamily, validate_redis_target_url,
+    AccessMode, DirectRedis, DirectRedisCluster, RedisCommand, RedisDeployment, RedisError,
+    RedisErrorKind, RedisExecutor, RedisMcp, RedisValue, ToolFamily, validate_redis_target_url,
 };
+
+// This fixture has no direct tower-mcp or redis-tower dependency. Everything
+// below must resolve through redis-mcp's re-exports.
+#[allow(dead_code)]
+fn wrap_standalone(client: redis_mcp::redis_tower::MultiplexedClient) -> DirectRedis {
+    DirectRedis::from_multiplexed_client(client)
+}
+
+#[allow(dead_code)]
+fn wrap_cluster(
+    client: redis_mcp::redis_tower_cluster::MultiplexedClusterClient,
+) -> DirectRedisCluster {
+    DirectRedisCluster::from_multiplexed_client(client)
+}
+
+#[allow(dead_code)]
+fn value_from_frame(frame: redis_mcp::redis_tower_core::Frame) -> RedisValue {
+    RedisValue::from(frame)
+}
 
 #[cfg(not(any(
     feature = "minimal",
@@ -40,5 +59,8 @@ fn main() {
         .access(AccessMode::ReadOnly)
         .family(ToolFamily::Strings)
         .build();
-    drop(router);
+    let app = redis_mcp::tower_mcp::McpRouter::new()
+        .server_info("release-consumer", "0.0.0")
+        .merge(router);
+    drop(app);
 }

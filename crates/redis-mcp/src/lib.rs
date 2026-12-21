@@ -4,6 +4,27 @@
 //! policy, and Redis command execution boundary. It deliberately does not own
 //! transport selection, redisctl profiles, Cloud or Enterprise APIs, or a CLI
 //! user interface.
+//!
+//! # Foreign crates in the public API
+//!
+//! Some public items name tower-mcp and redis-tower types. Those crates are
+//! re-exported so a host can use the exact version this crate was built with:
+//!
+//! - [`tower_mcp`] 0.30: [`RedisMcpBuilder::build`] and
+//!   [`RedisMcpBuilder::try_build`] return a [`tower_mcp::McpRouter`].
+//! - [`redis_tower`] and [`redis_tower_cluster`] 0.1:
+//!   [`DirectRedis::from_multiplexed_client`] and
+//!   [`DirectRedisCluster::from_multiplexed_client`] take their clients.
+//! - [`redis_tower_core`] 0.1: [`RedisCommand`], [`RedisValue`] and
+//!   [`RedisError`] implement or convert from its command, frame and error
+//!   types.
+//!
+//! Prefer `redis_mcp::tower_mcp::McpRouter` over a direct `tower-mcp`
+//! dependency when merging routers. A host that needs additional tower-mcp
+//! Cargo features, such as the `http` transport, must depend on `tower-mcp`
+//! directly with those features and stay on the same minor version. Cargo then
+//! unifies the features into one copy of the crate; a different minor version
+//! builds a second, incompatible router type.
 
 #![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "full"), allow(dead_code, unused_mut, unused_variables))]
@@ -109,6 +130,13 @@ pub use transactions::{
     RedisTransactionLimits, RedisTransactionOutcome, RedisTransactionRequest,
 };
 pub use transport::validate_redis_target_url;
+
+// Crates whose types appear in this crate's public API. Bumping any of them
+// across a semver-incompatible version is a breaking change for redis-mcp.
+pub use redis_tower;
+pub use redis_tower_cluster;
+pub use redis_tower_core;
+pub use tower_mcp;
 
 struct PubSubOwnerCleanup {
     manager: Arc<dyn PubSubSessionManager>,

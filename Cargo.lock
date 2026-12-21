@@ -298,9 +298,9 @@ dependencies = [
 
 [[package]]
 name = "clap"
-version = "4.6.9"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "844c5c0b65be192cb68d570cca1b21a6444431d24e39c084dc0336177015337c"
+checksum = "50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3"
 dependencies = [
  "clap_builder",
  "clap_derive",
@@ -308,9 +308,9 @@ dependencies = [
 
 [[package]]
 name = "clap_builder"
-version = "4.6.7"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec0797fb7aeb1406c84efac526901f7ec3ead2124f946b494e72879d4b54704d"
+checksum = "a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590"
 dependencies = [
  "anstream",
  "anstyle",
@@ -1295,7 +1295,7 @@ dependencies = [
  "bytes",
  "getrandom 0.4.3",
  "lru-slab",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rand_pcg",
  "ring",
  "rustc-hash",
@@ -1355,9 +1355,9 @@ dependencies = [
 
 [[package]]
 name = "rand"
-version = "0.10.4"
+version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
+checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
 dependencies = [
  "chacha20",
  "getrandom 0.4.3",
@@ -1400,9 +1400,9 @@ dependencies = [
 
 [[package]]
 name = "redis"
-version = "1.8.3"
+version = "1.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c85db9332bbc47e826283f0a6058d747c478ed2278976279cefd22154d541b98"
+checksum = "83cab959dede97fd49a1b0bdceb5cecede918c8ae4d64f1002a85d9d7e37555d"
 dependencies = [
  "arc-swap",
  "arcstr",
@@ -1418,7 +1418,7 @@ dependencies = [
  "log",
  "percent-encoding",
  "pin-project-lite",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rustls",
  "rustls-native-certs",
  "ryu",
@@ -1438,7 +1438,7 @@ dependencies = [
  "base64 0.23.1",
  "futures-util",
  "pretty_assertions",
- "rand 0.10.4",
+ "rand 0.10.5",
  "redis",
  "redis-server-wrapper",
  "redis-tower",
@@ -2254,9 +2254,9 @@ checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
 name = "tokio"
-version = "1.54.1"
+version = "1.54.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
+checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
 dependencies = [
  "bytes",
  "libc",
@@ -2410,9 +2410,9 @@ checksum = "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e"
 
 [[package]]
 name = "tower-mcp"
-version = "0.27.0"
+version = "0.30.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f1bc942c311aa50229e47187fb86592c96af6a53873ebea921f6ba509fb608e"
+checksum = "aead2470662cad108b03977cd582424ada4a6300575e2a3fdb5d23acae85e9e9"
 dependencies = [
  "async-trait",
  "axum",
@@ -2443,9 +2443,9 @@ dependencies = [
 
 [[package]]
 name = "tower-mcp-types"
-version = "0.27.0"
+version = "0.30.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba8d731dfc103c852972d3ce4d61f95d2bc813f6afca4ca96c268084313e7859"
+checksum = "58870fe7e6cf2dd67ed2c28655150bc91ebd982ff4199d3f12c64b3a14d8086d"
 dependencies = [
  "base64 0.23.1",
  "indexmap",

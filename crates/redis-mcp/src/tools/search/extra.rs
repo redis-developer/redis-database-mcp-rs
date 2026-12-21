@@ -7,10 +7,10 @@ const MAX_REDUCER_ARGUMENTS: usize = 16;
 
 fn stateful_read_annotations() -> tower_mcp::ToolAnnotations {
     tower_mcp::ToolAnnotations {
-        read_only_hint: true,
-        destructive_hint: false,
-        idempotent_hint: false,
-        open_world_hint: true,
+        read_only_hint: Some(true),
+        destructive_hint: Some(false),
+        idempotent_hint: Some(false),
+        open_world_hint: Some(true),
         ..tower_mcp::ToolAnnotations::default()
     }
 }

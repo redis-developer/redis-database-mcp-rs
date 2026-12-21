@@ -4208,9 +4208,9 @@ async fn redis_eight_tools_are_version_gated_and_effect_annotated() {
 
     for name in ["redis_arcount", "redis_digest", "redis_vsim"] {
         let annotations = annotations(name);
-        assert!(annotations.read_only_hint, "{name}");
-        assert!(!annotations.destructive_hint, "{name}");
-        assert!(annotations.idempotent_hint, "{name}");
+        assert_eq!(annotations.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotations.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotations.idempotent_hint, Some(true), "{name}");
     }
     for name in [
         "redis_arinsert",
@@ -4219,8 +4219,8 @@ async fn redis_eight_tools_are_version_gated_and_effect_annotated() {
         "redis_vadd",
     ] {
         let annotations = annotations(name);
-        assert!(!annotations.read_only_hint, "{name}");
-        assert!(!annotations.destructive_hint, "{name}");
+        assert_eq!(annotations.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotations.destructive_hint, Some(false), "{name}");
     }
     for name in [
         "redis_ardel",
@@ -4233,8 +4233,8 @@ async fn redis_eight_tools_are_version_gated_and_effect_annotated() {
         "redis_xnack",
     ] {
         let annotations = annotations(name);
-        assert!(!annotations.read_only_hint, "{name}");
-        assert!(annotations.destructive_hint, "{name}");
+        assert_eq!(annotations.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotations.destructive_hint, Some(true), "{name}");
     }
 }
 
@@ -4325,20 +4325,20 @@ async fn set_annotations_match_read_write_and_destructive_semantics() {
         "redis_sunioncard",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 
     let add = annotations("redis_sadd");
-    assert!(!add.read_only_hint);
-    assert!(!add.destructive_hint);
-    assert!(add.idempotent_hint);
+    assert_eq!(add.read_only_hint, Some(false));
+    assert_eq!(add.destructive_hint, Some(false));
+    assert_eq!(add.idempotent_hint, Some(true));
 
     let remove = annotations("redis_srem");
-    assert!(!remove.read_only_hint);
-    assert!(remove.destructive_hint);
-    assert!(remove.idempotent_hint);
+    assert_eq!(remove.read_only_hint, Some(false));
+    assert_eq!(remove.destructive_hint, Some(true));
+    assert_eq!(remove.idempotent_hint, Some(true));
 
     for (name, idempotent) in [
         ("redis_sdiffstore", false),
@@ -4346,9 +4346,9 @@ async fn set_annotations_match_read_write_and_destructive_semantics() {
         ("redis_sunionstore", true),
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
-        assert_eq!(annotation.idempotent_hint, idempotent, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(idempotent), "{name}");
     }
 }
 
@@ -4382,20 +4382,20 @@ async fn sorted_set_annotations_match_read_write_and_destructive_semantics() {
         "redis_zscore",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 
     let add = annotations("redis_zadd");
-    assert!(!add.read_only_hint);
-    assert!(!add.destructive_hint);
-    assert!(add.idempotent_hint);
+    assert_eq!(add.read_only_hint, Some(false));
+    assert_eq!(add.destructive_hint, Some(false));
+    assert_eq!(add.idempotent_hint, Some(true));
 
     let increment = annotations("redis_zincrby");
-    assert!(!increment.read_only_hint);
-    assert!(!increment.destructive_hint);
-    assert!(!increment.idempotent_hint);
+    assert_eq!(increment.read_only_hint, Some(false));
+    assert_eq!(increment.destructive_hint, Some(false));
+    assert_eq!(increment.idempotent_hint, Some(false));
 
     for name in [
         "redis_zpopmax",
@@ -4404,13 +4404,16 @@ async fn sorted_set_annotations_match_read_write_and_destructive_semantics() {
         "redis_zremrangebyscore",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
     }
-    assert!(!annotations("redis_zpopmax").idempotent_hint);
-    assert!(!annotations("redis_zpopmin").idempotent_hint);
-    assert!(annotations("redis_zrem").idempotent_hint);
-    assert!(annotations("redis_zremrangebyscore").idempotent_hint);
+    assert_eq!(annotations("redis_zpopmax").idempotent_hint, Some(false));
+    assert_eq!(annotations("redis_zpopmin").idempotent_hint, Some(false));
+    assert_eq!(annotations("redis_zrem").idempotent_hint, Some(true));
+    assert_eq!(
+        annotations("redis_zremrangebyscore").idempotent_hint,
+        Some(true)
+    );
     for name in [
         "redis_zdiffstore",
         "redis_zinterstore",
@@ -4418,9 +4421,9 @@ async fn sorted_set_annotations_match_read_write_and_destructive_semantics() {
         "redis_zunionstore",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
 }
 
@@ -4454,30 +4457,33 @@ async fn bitmap_geo_and_hll_annotations_match_effect_semantics() {
         "redis_pfcount",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 
     for name in ["redis_setbit", "redis_geoadd", "redis_pfadd"] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
     let name = "redis_bitfield";
     let annotation = annotations(name);
-    assert!(!annotation.read_only_hint, "{name}");
-    assert!(!annotation.destructive_hint, "{name}");
-    assert!(!annotation.idempotent_hint, "{name}");
+    assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+    assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+    assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     for name in ["redis_bitop", "redis_geosearchstore", "redis_pfmerge"] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
     }
-    assert!(!annotations("redis_bitop").idempotent_hint);
-    assert!(!annotations("redis_geosearchstore").idempotent_hint);
-    assert!(annotations("redis_pfmerge").idempotent_hint);
+    assert_eq!(annotations("redis_bitop").idempotent_hint, Some(false));
+    assert_eq!(
+        annotations("redis_geosearchstore").idempotent_hint,
+        Some(false)
+    );
+    assert_eq!(annotations("redis_pfmerge").idempotent_hint, Some(true));
 }
 
 #[tokio::test]
@@ -4499,25 +4505,25 @@ async fn key_string_annotations_match_access_and_overwrite_semantics() {
     };
 
     let inspect = annotations("redis_object_inspect");
-    assert!(inspect.read_only_hint);
-    assert!(!inspect.destructive_hint);
-    assert!(inspect.idempotent_hint);
+    assert_eq!(inspect.read_only_hint, Some(true));
+    assert_eq!(inspect.destructive_hint, Some(false));
+    assert_eq!(inspect.idempotent_hint, Some(true));
 
     let sort = annotations("redis_sort");
-    assert!(sort.read_only_hint);
-    assert!(!sort.destructive_hint);
-    assert!(sort.idempotent_hint);
+    assert_eq!(sort.read_only_hint, Some(true));
+    assert_eq!(sort.destructive_hint, Some(false));
+    assert_eq!(sort.idempotent_hint, Some(true));
 
     let copy = annotations("redis_copy");
-    assert!(!copy.read_only_hint);
-    assert!(!copy.destructive_hint);
-    assert!(copy.idempotent_hint);
+    assert_eq!(copy.read_only_hint, Some(false));
+    assert_eq!(copy.destructive_hint, Some(false));
+    assert_eq!(copy.idempotent_hint, Some(true));
 
     for name in ["redis_set", "redis_expire", "redis_getex", "redis_touch"] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
 
     for name in [
@@ -4529,10 +4535,13 @@ async fn key_string_annotations_match_access_and_overwrite_semantics() {
         "redis_sort_store",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
     }
-    assert!(!annotations("redis_restore_replace").idempotent_hint);
+    assert_eq!(
+        annotations("redis_restore_replace").idempotent_hint,
+        Some(false)
+    );
 }
 
 #[tokio::test]
@@ -4561,33 +4570,33 @@ async fn pubsub_annotations_distinguish_inspection_from_message_delivery() {
         "redis_pubsub_shardnumsub",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 
     for name in ["redis_publish", "redis_spublish"] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
 
     for name in ["redis_subscribe", "redis_psubscribe", "redis_ssubscribe"] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
     let read = annotations("redis_pubsub_read");
-    assert!(read.read_only_hint);
-    assert!(!read.destructive_hint);
-    assert!(!read.idempotent_hint);
+    assert_eq!(read.read_only_hint, Some(true));
+    assert_eq!(read.destructive_hint, Some(false));
+    assert_eq!(read.idempotent_hint, Some(false));
     for name in ["redis_pubsub_unsubscribe", "redis_pubsub_close"] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 }
 
@@ -4620,32 +4629,32 @@ async fn hash_annotations_match_read_write_and_destructive_semantics() {
         "redis_hvals",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 
     for name in ["redis_hexpire", "redis_hincrby", "redis_hincrbyfloat"] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
 
     let persist = annotations("redis_hpersist");
-    assert!(!persist.read_only_hint);
-    assert!(!persist.destructive_hint);
-    assert!(persist.idempotent_hint);
+    assert_eq!(persist.read_only_hint, Some(false));
+    assert_eq!(persist.destructive_hint, Some(false));
+    assert_eq!(persist.idempotent_hint, Some(true));
 
     let delete = annotations("redis_hdel");
-    assert!(!delete.read_only_hint);
-    assert!(delete.destructive_hint);
-    assert!(delete.idempotent_hint);
+    assert_eq!(delete.read_only_hint, Some(false));
+    assert_eq!(delete.destructive_hint, Some(true));
+    assert_eq!(delete.idempotent_hint, Some(true));
 
     let expire_delete = annotations("redis_hexpire_delete");
-    assert!(!expire_delete.read_only_hint);
-    assert!(expire_delete.destructive_hint);
-    assert!(expire_delete.idempotent_hint);
+    assert_eq!(expire_delete.read_only_hint, Some(false));
+    assert_eq!(expire_delete.destructive_hint, Some(true));
+    assert_eq!(expire_delete.idempotent_hint, Some(true));
 }
 
 #[tokio::test]
@@ -4668,16 +4677,16 @@ async fn list_annotations_match_read_write_and_destructive_semantics() {
 
     for name in ["redis_lindex", "redis_llen", "redis_lpos", "redis_lrange"] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 
     for name in ["redis_lpush", "redis_rpush"] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
 
     for name in [
@@ -4689,12 +4698,12 @@ async fn list_annotations_match_read_write_and_destructive_semantics() {
         "redis_rpop",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
     }
-    assert!(annotations("redis_lset").idempotent_hint);
-    assert!(!annotations("redis_ltrim").idempotent_hint);
-    assert!(!annotations("redis_lmove").idempotent_hint);
+    assert_eq!(annotations("redis_lset").idempotent_hint, Some(true));
+    assert_eq!(annotations("redis_ltrim").idempotent_hint, Some(false));
+    assert_eq!(annotations("redis_lmove").idempotent_hint, Some(false));
 }
 
 #[tokio::test]
@@ -8526,9 +8535,9 @@ async fn stream_annotations_match_access_and_destructive_semantics() {
         "redis_xpending",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
     for (name, idempotent) in [
         ("redis_xadd", false),
@@ -8541,9 +8550,9 @@ async fn stream_annotations_match_access_and_destructive_semantics() {
         ("redis_xautoclaim", false),
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert_eq!(annotation.idempotent_hint, idempotent, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(idempotent), "{name}");
     }
     for name in [
         "redis_xdel",
@@ -8552,9 +8561,9 @@ async fn stream_annotations_match_access_and_destructive_semantics() {
         "redis_xgroup_delconsumer",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
 }
 
@@ -8586,9 +8595,9 @@ async fn redis_json_annotations_match_access_and_destructive_semantics() {
         "redis_json_arrlen",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
     for (name, idempotent) in [
         ("redis_json_set", true),
@@ -8598,9 +8607,9 @@ async fn redis_json_annotations_match_access_and_destructive_semantics() {
         ("redis_json_arrinsert", false),
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert_eq!(annotation.idempotent_hint, idempotent, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(idempotent), "{name}");
     }
     for (name, idempotent) in [
         ("redis_json_del", true),
@@ -8610,9 +8619,9 @@ async fn redis_json_annotations_match_access_and_destructive_semantics() {
         ("redis_json_merge", true),
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
-        assert_eq!(annotation.idempotent_hint, idempotent, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(idempotent), "{name}");
     }
 }
 
@@ -8648,15 +8657,15 @@ async fn search_annotations_match_data_and_cursor_semantics() {
         "redis_ft_syndump",
     ] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(true), "{name}");
     }
     for name in ["redis_ft_aggregate", "redis_ft_cursor_read"] {
         let annotation = annotations(name);
-        assert!(annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
-        assert!(!annotation.idempotent_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(true), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
+        assert_eq!(annotation.idempotent_hint, Some(false), "{name}");
     }
     for name in [
         "redis_ft_create",
@@ -8667,8 +8676,8 @@ async fn search_annotations_match_data_and_cursor_semantics() {
         "redis_ft_aliasadd",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(!annotation.destructive_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(false), "{name}");
     }
     for name in [
         "redis_ft_cursor_del",
@@ -8678,8 +8687,8 @@ async fn search_annotations_match_data_and_cursor_semantics() {
         "redis_ft_dictdel",
     ] {
         let annotation = annotations(name);
-        assert!(!annotation.read_only_hint, "{name}");
-        assert!(annotation.destructive_hint, "{name}");
+        assert_eq!(annotation.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotation.destructive_hint, Some(true), "{name}");
     }
 }
 
@@ -8769,7 +8778,7 @@ async fn scripting_family_access_annotations_and_binary_argv_are_explicit() {
     assert!(listed.tools.iter().all(|tool| {
         tool.annotations
             .as_ref()
-            .is_some_and(|annotations| annotations.read_only_hint)
+            .is_some_and(|annotations| annotations.read_only_hint == Some(true))
     }));
 
     let executor = ScriptingRedis::default();
@@ -8784,8 +8793,8 @@ async fn scripting_family_access_annotations_and_binary_argv_are_explicit() {
             .find(|tool| tool.name == name)
             .and_then(|tool| tool.annotations.as_ref())
             .unwrap_or_else(|| panic!("missing annotations for {name}"));
-        assert!(!annotations.read_only_hint, "{name}");
-        assert!(annotations.destructive_hint, "{name}");
+        assert_eq!(annotations.read_only_hint, Some(false), "{name}");
+        assert_eq!(annotations.destructive_hint, Some(true), "{name}");
     }
 
     let eval = full

@@ -43,10 +43,10 @@ pub(super) fn add_tools(mut router: McpRouter, state: Arc<ToolState>) -> McpRout
 
 fn stateful_read_annotations(idempotent: bool) -> ToolAnnotations {
     ToolAnnotations {
-        read_only_hint: true,
-        destructive_hint: false,
-        idempotent_hint: idempotent,
-        open_world_hint: true,
+        read_only_hint: Some(true),
+        destructive_hint: Some(false),
+        idempotent_hint: Some(idempotent),
+        open_world_hint: Some(true),
         ..ToolAnnotations::default()
     }
 }

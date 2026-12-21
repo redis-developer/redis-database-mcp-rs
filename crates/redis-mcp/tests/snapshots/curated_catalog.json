@@ -18,6 +18,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List Redis ACL categories or commands in one exact category. Requires Redis @admin +acl|cat permission; read-only and node-local.",
@@ -110,6 +111,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Ask Redis whether an ACL user may run one bounded command without executing it. Command arguments are sent to Redis but are never returned or logged. Requires Redis @admin +acl|dryrun; read-only and node-local.",
@@ -204,6 +206,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return bounded ACL denial counts grouped by reason and context. Usernames, client identity, keys/channels, commands, and arguments are always redacted. Requires Redis @admin +acl|log; read-only and node-local.",
@@ -286,7 +289,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Clear this node's ACL security log. Requires Full access and Redis @admin +acl|log; destructive, idempotent, and node-local.",
         "inputSchema": {
@@ -343,6 +349,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Summarize ACL LIST without returning password hashes, key/channel patterns, command rules, or future tokens. Requires Redis @admin +acl|list; read-only and node-local.",
@@ -426,6 +433,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Summarize one ACL user while always redacting password hashes, command rules, key patterns, and channel patterns. Requires Redis @admin +acl|getuser; read-only and node-local.",
@@ -526,6 +534,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List ACL usernames without rules or credentials. Requires Redis @admin +acl|users permission; read-only and node-local.",
@@ -600,6 +609,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the current authenticated Redis username. Cluster execution is caller-bounded, reports partial failures, and pseudonymizes node addresses by default.",
@@ -786,7 +796,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Append a UTF-8 value to a Redis string and return its new byte length.",
         "inputSchema": {
@@ -854,6 +867,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the number of allocated (non-empty) elements in a Redis Array.",
@@ -925,7 +939,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete a bounded explicit set of Redis Array indices. Requires full access.",
         "inputSchema": {
@@ -1005,7 +1022,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete one or more explicit inclusive Redis Array ranges. Requires full access.",
         "inputSchema": {
@@ -1105,6 +1125,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one binary-safe Redis Array element by unsigned 64-bit index.",
@@ -1221,6 +1242,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one explicitly bounded inclusive Redis Array range, preserving empty slots as null values.",
@@ -1349,6 +1371,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Search a Redis Array with typed exact, substring, glob, or regular-expression predicates and a mandatory result limit.",
@@ -1628,6 +1651,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return normalized Redis Array metadata. FULL adds bounded per-layout statistics, not element values.",
@@ -1704,7 +1728,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Insert a bounded sequence of binary-safe values at the array's current insertion cursor.",
         "inputSchema": {
@@ -1802,6 +1829,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return a bounded number of the most recently inserted Redis Array elements, preserving empty positions as null.",
@@ -1923,6 +1951,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return a Redis Array's logical length (highest index plus one).",
@@ -1996,6 +2025,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read an explicit bounded set of Redis Array indices in request order, preserving missing elements as null.",
@@ -2116,7 +2146,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set a bounded list of explicit index/value pairs in a Redis Array.",
         "inputSchema": {
@@ -2232,6 +2264,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the next index ARINSERT would use, or report that the cursor is exhausted.",
@@ -2311,6 +2344,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run one typed Redis Array aggregate over an inclusive range. Redis visits only allocated array positions where possible.",
@@ -2665,7 +2699,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Insert a bounded sequence into a Redis Array ring, resizing and truncating the ring to the requested positive size.",
         "inputSchema": {
@@ -2769,6 +2806,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded page of allocated Redis Array elements. Continue with next_start until complete is true.",
@@ -2932,7 +2970,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set the insertion cursor for a Redis Array to one explicit unsigned 64-bit index.",
         "inputSchema": {
@@ -3006,7 +3046,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set a bounded contiguous sequence of binary-safe Redis Array values starting at one index.",
         "inputSchema": {
@@ -3107,7 +3149,12 @@
       "name": "redis_backup_abort",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Cancel the in-progress, unsealed Redis 8.10 backup, discarding its files. The backup state machine is server-global, so this aborts whichever backup is running regardless of which client started it; requires confirm=true, Redis @admin +backup|abort, full access, and is node-local.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3166,7 +3213,12 @@
       "name": "redis_backup_cleanup",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Remove the sealed Redis 8.10 backup's files and return the server to idle. The backup state machine is server-global, so this removes the sealed backup regardless of which client produced it; requires confirm=true, Redis @admin +backup|cleanup, full access, and is node-local.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3228,6 +3280,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count Redis backup file records without exposing absolute paths or file metadata. Requires Redis @admin +backup|list; read-only and node-local.",
@@ -3278,7 +3331,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Freeze the in-progress Redis 8.10 backup into an immutable base, increment, and manifest set. The backup state machine is server-global; check redis_backup_status before transitioning. Requires Redis @admin +backup|seal; full access and node-local.",
         "inputSchema": {
@@ -3339,7 +3395,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Start a new Redis 8.10 backup into the server-configured backup directory. The backup state machine is server-global; check redis_backup_status before transitioning and never expect filesystem paths in results. Requires Redis @admin +backup|start; full access and node-local.",
         "inputSchema": {
@@ -3402,6 +3461,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Inspect Redis 8 backup state with paths and future sensitive fields redacted. Requires Redis @admin +backup|status; read-only and node-local.",
@@ -3478,6 +3538,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count set bits in a complete Redis string or an explicit inclusive byte/bit range.",
@@ -3652,7 +3713,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Run 1 to 1000 typed GET, SET, or INCREMENT operations. Writes cannot extend the string beyond 16 MiB, overflow is explicit, and exact results are decimal strings.",
         "inputSchema": {
@@ -3945,6 +4009,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read 1 to 1000 explicitly typed signed or unsigned integer fields. Exact results are decimal strings. Requires Redis 6.0 or newer.",
@@ -4151,7 +4216,12 @@
       "name": "redis_bitop",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with AND, OR, XOR, or NOT across binary-safe source keys. Every key must share a Redis Cluster slot. The reply is result size, not an effect bound. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -4327,6 +4397,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Find the first set or clear bit, optionally within an explicit inclusive byte/bit range.",
@@ -4474,7 +4545,12 @@
       "name": "redis_blmove",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Atomically move one element between same-slot lists on a dedicated connection, waiting a finite, server-capped time for the source to fill. A timeout is an explicit result; requires full access and Redis 6.2.",
         "inputSchema": {
           "$defs": {
@@ -4617,7 +4693,12 @@
       "name": "redis_blmovem",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Move up to or exactly a bounded number of elements between same-slot lists on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; requires full access and Redis 8.10.",
         "inputSchema": {
           "$defs": {
@@ -4834,7 +4915,12 @@
       "name": "redis_blmpop",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Pop a bounded batch from the first ready list on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; requires full access and Redis 7.0.",
         "inputSchema": {
           "$defs": {
@@ -5001,7 +5087,12 @@
       "name": "redis_blpop",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Pop the head element from the first ready list on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; the popped element is removed and requires full access.",
         "inputSchema": {
           "$defs": {
@@ -5147,7 +5238,12 @@
       "name": "redis_brpop",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Pop the tail element from the first ready list on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; the popped element is removed and requires full access.",
         "inputSchema": {
           "$defs": {
@@ -5292,7 +5388,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Load bounded structured records (strings, hashes, lists, sets, sorted sets, JSON documents, and vector sets, with optional expirations) through sequential batches of bounded concurrent commands. Every record is validated before anything executes; stop-on-error and continue-on-error are explicit; dry_run plans without writing. Multi-command records are not atomic and report partial application.",
         "inputSchema": {
@@ -5858,7 +5957,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Deterministically generate a bounded test dataset from an explicit seed and schema, then load it through the bounded bulk workflow. The same seed, schema, and library version always produce the same records; dry_run generates and validates without writing.",
         "inputSchema": {
@@ -6500,7 +6602,12 @@
       "name": "redis_bzmpop",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Pop a bounded scored batch from the first ready sorted set on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; requires full access and Redis 7.0.",
         "inputSchema": {
           "$defs": {
@@ -6684,7 +6791,12 @@
       "name": "redis_bzpopmax",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Pop the highest-scored member from the first ready sorted set on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; requires full access.",
         "inputSchema": {
           "$defs": {
@@ -6835,7 +6947,12 @@
       "name": "redis_bzpopmin",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Pop the lowest-scored member from the first ready sorted set on a dedicated connection, waiting a finite, server-capped time. A timeout is an explicit result; requires full access.",
         "inputSchema": {
           "$defs": {
@@ -6986,7 +7103,12 @@
       "name": "redis_client_control",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Kill or unblock exactly one numeric CLIENT ID, or unpause clients on the configured standalone node. Broad filters are intentionally unavailable. Requires Full access and Redis @admin +client permissions; service-impacting and Standalone-only.",
         "inputSchema": {
           "$defs": {
@@ -7079,6 +7201,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List a bounded, filterable set of structured Redis clients. Addresses, names, usernames, library identity, unknown fields, and cluster node addresses are redacted unless explicitly requested under Full access.",
@@ -7549,6 +7672,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read structured CLUSTER INFO summaries through a bounded all-node fan-out. Unknown fields are retained and partial node failures are explicit; real node addresses require Full access.",
@@ -7799,6 +7923,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Inspect bounded Cluster nodes, shards, links, identities, or migration status. Requires Redis @admin +cluster; read-only, Cluster-only, and always redacts node addresses. Partial failures are returned per pseudonymous node.",
@@ -7973,6 +8098,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run one bounded Cluster slot, replica, or failure-report inspection. Slot-local counts and keys fan out to primaries; node-local reports fan out to all nodes. Requires Redis @admin +cluster; read-only and Cluster-only with pseudonymous partial failures.",
@@ -8190,6 +8316,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read Redis 8.2 slot statistics for one bounded inclusive slot range across Cluster primaries. Requires Redis @slow +cluster|slot-stats; read-only, byte-budgeted, and address-redacted.",
@@ -8352,7 +8479,12 @@
       "name": "redis_command",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Run a classified or explicitly unrestricted Redis request/response command. Connection-state, streaming, transaction, script, and blocking forms are rejected.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -8416,6 +8548,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List every Redis command this library version classifies for governed argv invocation, with base access tiers and capability requirements, for host completion and preview.",
@@ -8512,6 +8645,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Classify one pre-tokenized Redis command without executing it: the required access tier, matching invocation tool, capability requirements, and whether this router would permit it. Hard-blocked and unclassified commands report stable reason codes instead of failing.",
@@ -8670,6 +8804,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run one classified read-only Redis request/response command from pre-tokenized binary-safe argv. Commands classified as writes or destructive operations are rejected here so this tool's read-only contract stays honest.",
@@ -8773,7 +8908,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Run one classified read-only or ordinary-write Redis request/response command from pre-tokenized binary-safe argv. Destructive and unclassified commands are rejected here; they require the full-access redis_command escape hatch.",
         "inputSchema": {
@@ -8880,6 +9018,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read exact non-secret operational configuration names from a fixed allowlist; glob patterns, paths, credentials, ACL files, and future fields are rejected. Requires Redis @admin +config|get; read-only and node-local.",
@@ -8969,7 +9108,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Reset INFO statistics on every bounded Cluster node. Requires Full access and Redis @admin +config|resetstat; destructive to observability history and idempotent.",
         "inputSchema": {
@@ -9123,7 +9265,12 @@
       "name": "redis_config_set",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Set one reversible numeric setting from a fixed allowlist across bounded Cluster nodes. Requires Full access and Redis @admin +config|set; may affect service behavior. Values are never echoed in errors.",
         "inputSchema": {
           "$defs": {
@@ -9300,6 +9447,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Summarize client totals, types, commands, databases, idle connections, blocked connections, and oldest age without exposing client addresses, names, or usernames. Cluster node labels are pseudonymous by default.",
@@ -9572,7 +9720,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Copy a key in the selected database only when the destination is absent. Cluster keys must share a slot.",
         "inputSchema": {
@@ -9680,7 +9830,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Copy a key in the selected database, overwriting the destination. Requires full access; Cluster keys must share a slot.",
         "inputSchema": {
@@ -9790,6 +9943,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count keys in the selected Redis database.",
@@ -9836,7 +9990,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Decrement a Redis integer string by one and return the new value.",
         "inputSchema": {
@@ -9923,7 +10080,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Decrement a Redis integer string by a signed amount and return the new value.",
         "inputSchema": {
@@ -10016,7 +10176,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete one or more Redis keys. Requires full access.",
         "inputSchema": {
@@ -10084,7 +10247,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete a Redis string only when an optional binary value or XXH3 digest condition passes. Requires full access.",
         "inputSchema": {
@@ -10253,6 +10419,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the 16-character hexadecimal XXH3-64 digest of one Redis string without retrieving its value.",
@@ -10334,6 +10501,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return a Redis serialized payload as base64 only when it fits both the requested and configured output budgets.",
@@ -10438,7 +10606,12 @@
       "name": "redis_eval",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Run a bounded binary-safe Lua script through EVAL with every key declared explicitly. The script can perform arbitrary writes or deletions, so full access is required. Results obey global entry/byte budgets. The request timeout only bounds client waiting and does not guarantee server-side cancellation.",
         "inputSchema": {
           "$defs": {
@@ -10628,6 +10801,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run a bounded binary-safe Lua script through EVAL_RO with every key declared explicitly. Results obey global entry/byte budgets. The request timeout only bounds client waiting and does not guarantee server-side cancellation. Requires Redis 7+.",
@@ -10816,7 +10990,12 @@
       "name": "redis_evalsha",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Run a cached Lua script by SHA1 with explicit binary-safe keys and arguments. The script can perform arbitrary writes or deletions, so full access is required. NOSCRIPT is returned as a stable tool failure.",
         "inputSchema": {
           "$defs": {
@@ -11006,6 +11185,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run a cached read-only Lua script by SHA1 with explicit binary-safe keys and arguments. NOSCRIPT is returned as a stable tool failure; callers may load the source explicitly. Requires Redis 7+.",
@@ -11197,6 +11377,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count how many of the requested Redis keys currently exist.",
@@ -11269,7 +11450,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set a positive key expiration in seconds. Missing keys are reported without error.",
         "inputSchema": {
@@ -11340,7 +11524,12 @@
       "name": "redis_fcall",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Run a registered Redis 7+ function with every binary-safe key declared explicitly. The function can perform arbitrary writes or deletions, so full access is required. Results obey global output budgets; request timeout does not guarantee server-side cancellation.",
         "inputSchema": {
           "$defs": {
@@ -11530,6 +11719,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run a registered Redis 7+ read-only function with every binary-safe key declared explicitly. Results obey global output budgets; request timeout does not guarantee server-side cancellation.",
@@ -11720,7 +11910,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Delete all keys in the selected database or all databases across bounded Cluster primaries. Requires Full access and Redis @dangerous +flushdb/+flushall; irreversible, highly service-impacting, and explicitly confirmed.",
         "inputSchema": {
@@ -11901,6 +12094,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run a typed, bounded FT.AGGREGATE pipeline. GROUPBY reducers, sorting, expressions, parameters, and cursor continuation are explicit schema fields.",
@@ -12429,7 +12624,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Create a new alias for a Query Engine index.",
         "inputSchema": {
@@ -12497,7 +12695,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Delete an index alias; requires full access.",
         "inputSchema": {
@@ -12560,7 +12761,12 @@
       "name": "redis_ft_aliasupdate",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Repoint an existing index alias; requires full access because the old target is replaced.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -12627,7 +12833,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add one typed field to an existing Query Engine index.",
         "inputSchema": {
@@ -12863,7 +13072,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Create a HASH or JSON search index with TEXT, TAG, NUMERIC, GEO, or typed FLAT/HNSW VECTOR fields.",
         "inputSchema": {
@@ -13123,7 +13335,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Release an FT.AGGREGATE cursor before its idle expiry.",
         "inputSchema": {
@@ -13194,6 +13409,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded page from an FT.AGGREGATE cursor.",
@@ -13399,7 +13616,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add one or more terms to a Query Engine dictionary.",
         "inputSchema": {
@@ -13474,7 +13693,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Remove one or more terms from a Query Engine dictionary; requires full access.",
         "inputSchema": {
@@ -13551,6 +13773,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return every term in a Query Engine dictionary with explicit value encoding.",
@@ -13642,7 +13865,12 @@
       "name": "redis_ft_dropindex",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Drop a search index. Optionally delete indexed documents too; requires full access.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -13711,6 +13939,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the Query Engine execution plan for a search query.",
@@ -13796,6 +14025,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run bounded KNN search combined with typed, escaped text, tag, numeric, and geo filters.",
@@ -14318,6 +14548,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read index schema, document counts, and indexing status. Requires the Search capability.",
@@ -14380,6 +14611,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List Redis Query Engine indexes. Requires the Search capability.",
@@ -14435,6 +14667,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Profile a bounded SEARCH or AGGREGATE query and return separate result and execution-profile sections.",
@@ -14548,6 +14781,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run a bounded Redis Query Engine search. Pass page.continuation.offset as limit_offset until page.complete is true. Binary response values retain explicit encodings.",
@@ -15133,6 +15367,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return structured term-to-group synonym mappings for an index.",
@@ -15245,7 +15480,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Create or extend an index synonym group with bounded terms.",
         "inputSchema": {
@@ -15336,6 +15574,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return all distinct indexed TAG values. FT.TAGVALS is deprecated, potentially expensive, and whole-result budget guarded.",
@@ -15442,6 +15681,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run a binary-safe, bounded KNN query and return typed documents, distances, and continuation metadata.",
@@ -15783,7 +16023,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete one named Redis 7+ function library from every Cluster primary with partial outcomes explicit. Requires full access.",
         "inputSchema": {
@@ -15941,6 +16184,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a binary-safe Redis 7+ function-library dump from one configured node. The caller supplies a raw payload ceiling and the encoded response also obeys the global output budget. Requires full access.",
@@ -16090,7 +16334,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently flush every Redis 7+ function library from every Cluster primary with an explicit SYNC or ASYNC mode. Partial outcomes remain visible. Requires full access.",
         "inputSchema": {
@@ -16251,7 +16498,12 @@
       "name": "redis_function_kill",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Attempt FUNCTION KILL on every Redis Cluster primary. Redis only kills functions that have not performed writes; per-primary outcomes are explicit. Requires full access.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -16401,6 +16653,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Inspect Redis 7+ function libraries on one configured node with an optional library-name pattern and explicit source-code inclusion. Output is globally budgeted. Full access is required because source code may contain sensitive logic.",
@@ -16554,7 +16807,12 @@
       "name": "redis_function_load",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Load bounded binary-safe Redis 7+ function-library source on every Cluster primary. Replacement is explicit, partial outcomes remain visible, and full access is required.",
         "inputSchema": {
           "$defs": {
@@ -16740,7 +16998,12 @@
       "name": "redis_function_restore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Restore a bounded binary-safe Redis 7+ FUNCTION DUMP payload on every Cluster primary with an explicit flush/append/replace policy. Partial outcomes remain visible. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -16936,6 +17199,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read bounded Redis 7+ function runtime statistics from every Cluster primary with partial outcomes explicit. Full access is required because running-function metadata can expose operational details.",
@@ -17086,7 +17350,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add or update 1 to 1000 binary-safe geospatial members using exact finite coordinate tokens. NX and XX are mutually exclusive; NX, XX, and CH require Redis 6.2 or newer.",
         "inputSchema": {
@@ -17279,6 +17545,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Measure the distance between two binary-safe geospatial members in an explicit typed unit.",
@@ -17463,6 +17730,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read request-aligned geohash strings for 1 to 1000 binary-safe members; missing members are null.",
@@ -17639,6 +17907,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read request-aligned exact longitude/latitude strings for 1 to 1000 binary-safe members; missing members are null.",
@@ -17835,6 +18104,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Search a circle or box around a member or exact coordinate. COUNT is mandatory and bounded; every result includes exact distance, integer geohash, and coordinates. Requires Redis 6.2 or newer.",
@@ -18184,7 +18454,12 @@
       "name": "redis_geosearchstore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with at most 1000 geospatial search results. Source and destination must share a Redis Cluster slot. Requires Redis 6.2+ and full access.",
         "inputSchema": {
           "$defs": {
@@ -18492,6 +18767,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a Redis string value. Binary data is returned as base64.",
@@ -18603,6 +18879,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bit at an explicit zero-based offset. Missing strings read as zero.",
@@ -18710,7 +18987,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically return and delete a binary-safe Redis string. Requires full access.",
         "inputSchema": {
@@ -18838,7 +19118,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically read a binary-safe Redis string and apply exactly one expiration behavior.",
         "inputSchema": {
@@ -19163,6 +19446,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read an inclusive, non-negative Redis string byte range of at most 65536 bytes. Binary data is returned as base64.",
@@ -19298,7 +19582,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Claim at most one new handoff from one explicit capability shard. Poll shards independently so Redis Cluster never needs a cross-slot read.",
         "inputSchema": {
@@ -19547,7 +19834,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically verify durable claimant ownership, store a bounded result, append the timeline, and acknowledge the inbox entry. Safe to retry with the same idempotency key.",
         "inputSchema": {
@@ -19814,7 +20103,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically publish one bounded, idempotent handoff into a sharded capability inbox and create its durable state and timeline.",
         "inputSchema": {
@@ -20027,7 +20318,12 @@
       "name": "redis_handoff_recover",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Claim at most one pending handoff that exceeded the explicit idle threshold, then durably transfer ownership to the authenticated worker.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -20272,7 +20568,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Durably mark a claimed handoff as awaiting approval, request one bounded boolean confirmation through MCP elicitation, and atomically record accept, decline, or cancel when the client retries the call.",
         "inputSchema": {
@@ -20384,6 +20682,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read bounded durable state and timeline for a handoff. Payloads are returned only to its publisher or current claimant.",
@@ -20709,7 +21008,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete 1 to 1000 unique hash fields. Requires full access.",
         "inputSchema": {
@@ -20845,6 +21147,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Derive a bounded structured health summary from INFO across the target, including persistence, replication, memory, workload, client, and keyspace signals. Partial cluster failures are explicit.",
@@ -21142,6 +21445,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Check whether one binary-safe field exists and distinguish a missing hash from a missing field.",
@@ -21253,7 +21557,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set positive relative or future absolute hash-field expirations in seconds or milliseconds on Redis 7.4 or newer. Past absolute timestamps are rejected; use redis_hdel for immediate deletion.",
         "inputSchema": {
@@ -21542,7 +21849,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Immediately and conditionally delete hash fields through a selected Redis 7.4+ HEXPIRE/HPEXPIRE/HEXPIREAT/HPEXPIREAT form. This exposes the commands' destructive past-expiration semantics separately from ordinary expiration updates and requires full access.",
         "inputSchema": {
@@ -21798,6 +22108,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one Redis hash field. Binary values are returned as base64.",
@@ -21931,6 +22242,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read all fields and values in a Redis hash with binary-safe encodings. The configured output budget is enforced; use redis_hscan for large hashes.",
@@ -22061,7 +22373,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Return and permanently delete an explicit bounded set of binary-safe hash fields. Requires full access.",
         "inputSchema": {
@@ -22196,7 +22511,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Read an explicit bounded set of hash fields and optionally atomically change their expiration.",
         "inputSchema": {
@@ -22434,7 +22752,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment a binary-safe hash field by a signed integer and return the resulting value.",
         "inputSchema": {
@@ -22545,7 +22866,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment a binary-safe hash field by a finite decimal and return Redis's canonical decimal string.",
         "inputSchema": {
@@ -22657,6 +22981,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read all hash field names in deterministic byte order. The configured output budget is enforced; use redis_hscan for large hashes.",
@@ -22781,6 +23106,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the number of fields in a binary-safe Redis hash key.",
@@ -22876,6 +23202,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded, ordered list of binary-safe hash fields. Missing fields are null; empty values remain present.",
@@ -23062,6 +23389,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Inspect exactly one explicit SCAN cursor page and rank that bounded sample by MEMORY USAGE. This never hides a full keyspace walk; continue with page.continuation.cursor. Standalone only.",
@@ -23313,7 +23641,12 @@
       "name": "redis_hotkeys_control",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Start a duration- and count-bounded Redis 8.6 HOTKEYS session, stop it, or reset its data on every bounded Cluster primary. Requires Full access and Redis @admin HOTKEYS permission; affects server-global tracking state.",
         "inputSchema": {
           "$defs": {
@@ -23505,6 +23838,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read Redis 8.6 HOTKEYS tracking results from every bounded Cluster primary. Requires Redis @admin +hotkeys|get; read-only, byte-budgeted, and address-redacted.",
@@ -23655,7 +23989,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Remove field expirations on Redis 7.4 or newer.",
         "inputSchema": {
@@ -23844,6 +24180,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Sample one or a bounded count of binary-safe hash fields. Positive counts are unique, negative counts permit duplicates, and WITHVALUES requires an explicit count.",
@@ -24015,6 +24352,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded HSCAN page. Pass page.continuation.cursor as cursor until page.complete is true. Fields and values are binary-safe.",
@@ -24235,7 +24573,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set 1 to 1000 hash fields atomically in one HSET. The UTF-8 object form is deterministic; the binary entry form rejects duplicate decoded fields.",
         "inputSchema": {
@@ -24388,7 +24728,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically set a bounded group of binary-safe hash fields with an optional field condition and shared expiration.",
         "inputSchema": {
@@ -24623,6 +24966,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one hash value length in bytes and distinguish an empty value, missing field, and missing hash.",
@@ -24743,6 +25087,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read remaining or absolute hash-field expirations in seconds or milliseconds on Redis 7.4 or newer. Results preserve request order and distinguish missing and persistent fields.",
@@ -24961,6 +25306,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read all hash values in deterministic byte order. The configured output budget is enforced; use redis_hscan for large hashes.",
@@ -25083,7 +25429,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment a Redis integer string by one and return the new value.",
         "inputSchema": {
@@ -25170,7 +25519,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment a Redis integer string by a signed amount and return the new value.",
         "inputSchema": {
@@ -25263,7 +25615,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment a Redis numeric string by a finite float and return Redis's canonical decimal string.",
         "inputSchema": {
@@ -25355,7 +25710,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically increment a Redis numeric string with optional bounds, saturation, and expiration controls.",
         "inputSchema": {
@@ -25614,6 +25972,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read Redis server information and statistics, optionally for one INFO section.",
@@ -25685,7 +26044,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Append one or more structured JSON values to every matched array and return the new lengths.",
         "inputSchema": {
@@ -25794,7 +26156,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Insert one or more structured JSON values before an index in every matched array and return the new lengths.",
         "inputSchema": {
@@ -25911,6 +26276,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return array lengths for matching enhanced or legacy paths. Wrong-type matches are explicit null results.",
@@ -26013,7 +26379,12 @@
       "name": "redis_json_arrpop",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Remove and optionally return one value from every matched array. Payloads over max_returned_bytes are omitted after mutation; full access is required.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -26148,7 +26519,12 @@
       "name": "redis_json_arrtrim",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Trim every matched array to an inclusive index range. This destructive operation requires full access and is not idempotent for arbitrary ranges.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -26262,7 +26638,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Clear matched arrays and objects and zero matched numbers. This destructive, idempotent operation requires full access.",
         "inputSchema": {
@@ -26363,7 +26742,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Delete JSON values at a path. Deleting the root removes the key and requires full access.",
         "inputSchema": {
@@ -26453,6 +26835,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a structured JSON value at an enhanced or legacy path. Missing keys and missing paths are reported separately; the configured output budget is enforced.",
@@ -26546,7 +26929,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Apply a structured RFC 7396 merge patch. Null object members can delete data, so this RedisJSON 2.6+ operation requires full access.",
         "inputSchema": {
@@ -26638,6 +27024,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one JSON path from 1 to the configured maximum number of keys. Results stay aligned with keys and distinguish missing keys from missing paths. Cluster keys must share a hash slot.",
@@ -26750,7 +27137,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment every numeric match by a finite value. Enhanced-path results stay aligned and wrong-type matches are explicit nulls.",
         "inputSchema": {
@@ -26861,6 +27251,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return object member names for matching paths. Results preserve enhanced-path match boundaries and enforce configured collection and byte budgets.",
@@ -26973,6 +27364,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return object key counts for matching enhanced or legacy paths. Wrong-type matches are explicit null results.",
@@ -27075,7 +27467,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set a structured JSON value at a path. NX and XX are mutually exclusive conditions; a false stored result is a conditional no-op.",
         "inputSchema": {
@@ -27161,6 +27555,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return string lengths for every matching enhanced-path value, or the first legacy-path value. Wrong-type matches are explicit null results.",
@@ -27264,7 +27659,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Toggle Boolean values at matching enhanced or legacy paths. Wrong-type matches are explicit null results.",
         "inputSchema": {
@@ -27368,6 +27766,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read JSON value types at an enhanced or legacy path. Missing keys and missing paths are reported separately.",
@@ -27471,6 +27870,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a binary-safe structured key summary combining TYPE, TTL, MEMORY USAGE, and OBJECT ENCODING under one total workflow timeout.",
@@ -27606,6 +28006,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Summarize per-database key counts, expirations, and average TTL from bounded INFO keyspace responses. Unknown database fields remain structured and cluster partial failures are explicit.",
@@ -27841,6 +28242,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read bounded structured LATENCY HISTORY samples for one event. Cluster results expose completeness and pseudonymize node addresses by default.",
@@ -28040,6 +28442,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Inspect LATENCY LATEST, DOCTOR, GRAPH, or bounded HISTOGRAM results across Redis nodes. Requires Redis @admin +latency; read-only, byte-budgeted, and address-redacted.",
@@ -28220,7 +28623,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Reset all or selected latency-monitor events across bounded Redis nodes. Requires Full access and Redis @admin +latency|reset; destructive to observability history and idempotent.",
         "inputSchema": {
@@ -28385,6 +28791,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one binary-safe list element by zero-based index. Negative indexes count from the tail. Missing lists and out-of-range indexes are distinguished in the result.",
@@ -28511,6 +28918,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a Redis list length. Because Redis removes empty lists, length zero means the key does not exist.",
@@ -28602,7 +29010,12 @@
       "name": "redis_lmove",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Atomically move one binary-safe element between list edges without blocking. A missing or exhausted source returns moved=false. Oversized returned values are explicitly omitted after the move. On Redis Cluster, source and destination must share a hash slot. Requires full access and Redis 6.2 or newer.",
         "inputSchema": {
           "$defs": {
@@ -28778,7 +29191,12 @@
       "name": "redis_lmovem",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Move one or a bounded batch of elements between same-slot Redis lists. This removes source elements and requires full access.",
         "inputSchema": {
           "$defs": {
@@ -28984,7 +29402,12 @@
       "name": "redis_lpop",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Remove and return between 1 and 1000 binary-safe elements from the list head. This is non-blocking; a missing or exhausted list returns found=false and no elements. Oversized returned values are explicitly omitted after the mutation. Requires full access and Redis 6.2 or newer.",
         "inputSchema": {
           "$defs": {
@@ -29139,6 +29562,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Find a bounded number of matching list-element positions. Positive ranks search from the head, negative ranks from the tail, and zero is invalid. COUNT is always sent so the response is an explicit array; missing lists return exists=false and no positions.",
@@ -29283,7 +29707,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Push between 1 and 1000 binary-safe elements to a Redis list head. Redis processes elements in argument order, so the last argument becomes the new head.",
         "inputSchema": {
@@ -29420,6 +29847,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a bounded inclusive range from a Redis list. Negative indexes count from the tail; mixed-sign ranges are rejected because they can be unbounded. Defaults to indexes 0 through 99. Follow page.continuation.start until page.complete is true. Missing lists return exists=false and no elements. Binary keys and elements are supported.",
@@ -29630,7 +30058,12 @@
       "name": "redis_lrem",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Remove matching binary-safe list elements. Positive counts remove from the head, negative counts from the tail, and zero removes every match. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -29738,7 +30171,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Replace one list element by index. Negative indexes count from the tail. Missing lists and out-of-range indexes are Redis errors. Requires full access.",
         "inputSchema": {
@@ -29845,7 +30281,12 @@
       "name": "redis_ltrim",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Keep only the inclusive list range from start through stop. Negative indexes count from the tail. If the range is empty, Redis deletes the key. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -29958,6 +30399,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read MEMORY DOCTOR or MALLOC-STATS once per bounded Cluster primary. Requires Redis @read +memory; read-only and byte-budgeted with pseudonymous node labels.",
@@ -30122,7 +30564,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Ask every bounded Cluster primary's allocator to release reclaimable pages. Requires Full access and Redis @slow +memory|purge; may cause latency and is idempotent.",
         "inputSchema": {
@@ -30279,6 +30724,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read structured MEMORY STATS values with known fields normalized and every unknown field retained in a binary-safe representation. Cluster fan-out is bounded and partial failures are explicit.",
@@ -30565,6 +31011,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Derive a compact per-node and aggregate memory summary from MEMORY STATS while preserving bounded cluster completeness metadata.",
@@ -30800,6 +31247,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read the number of bytes a Redis key and its value require in memory.",
@@ -30869,6 +31317,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read multiple Redis string values atomically. Binary values are base64.",
@@ -30981,6 +31430,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List loaded Redis modules with structured names and versions. Paths, arguments, unknown fields, and real cluster node addresses are redacted unless explicitly requested under Full access.",
@@ -31228,6 +31678,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Close an owner-isolated MONITOR session, ending its dedicated connection and discarding buffered events.",
@@ -31288,6 +31739,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read and consume a bounded page of redacted command observations from an owner-isolated MONITOR session. The wait is finite and request cancellation stops the read without consuming an event.",
@@ -31494,6 +31947,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Open an owner-isolated MONITOR stream on a dedicated connection. Events are captured into a bounded drop-oldest buffer with client addresses pseudonymized and argument values omitted unless explicitly requested. MONITOR measurably reduces server throughput; sessions are quota-bound, expire when idle, and must be closed explicitly. Standalone targets only.",
@@ -31576,7 +32031,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically store between 1 and 1000 UTF-8 key-value pairs.",
         "inputSchema": {
@@ -31658,7 +32115,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically set a bounded group of binary-safe strings with an optional all-keys condition and shared expiration. Cluster keys must share a slot.",
         "inputSchema": {
@@ -31883,6 +32343,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one safe OBJECT property: encoding, frequency, idle time, or reference count. OBJECT HELP is excluded.",
@@ -32011,7 +32472,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Remove a key expiration. Missing or already-persistent keys report false.",
         "inputSchema": {
@@ -32071,7 +32534,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add up to 1000 binary-safe observations to a Redis HyperLogLog. An empty list initializes a missing key; otherwise the response reports whether a register changed, not how many elements were new.",
         "inputSchema": {
@@ -32211,6 +32676,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return Redis's approximate cardinality estimate for 1 to 1000 HyperLogLog keys. Multiple keys must share a Cluster slot; the estimate has about 0.81% standard error.",
@@ -32329,7 +32795,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently overwrite a destination with the union of up to 1000 HyperLogLogs; an empty source list stores an empty HyperLogLog. Every source must share the destination's Redis Cluster slot. Requires full access.",
         "inputSchema": {
@@ -32475,6 +32944,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Test the configured Redis connection and report round-trip latency.",
@@ -32525,6 +32995,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Open an owner-isolated session on one or more binary-safe Redis glob patterns. The dedicated connection and message buffer are quota-bound and expire when idle.",
@@ -32690,7 +33162,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Publish one binary-safe message through global Redis Pub/Sub. In a cluster delivery propagates cluster-wide while the receiver count is local to the routed node.",
         "inputSchema": {
@@ -32818,6 +33293,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List a bounded, sorted set of active global Pub/Sub channels. Cluster results are deduplicated across a bounded all-node fan-out and expose partial node failures.",
@@ -33047,6 +33523,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Close one owner-isolated Pub/Sub session and release its dedicated Redis connection and buffered messages.",
@@ -33108,6 +33585,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count unique active pattern subscriptions. Cluster counts are summed across a bounded all-node fan-out with partial failures exposed.",
@@ -33247,6 +33725,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count exact-match subscribers for a bounded binary-safe channel list. Cluster counts are summed across a bounded all-node fan-out with partial failures exposed.",
@@ -33470,6 +33949,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read and consume a bounded page from an owner-isolated Pub/Sub session. The wait is finite and request cancellation stops the read without consuming a message.",
@@ -33653,6 +34134,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List a bounded, sorted set of active Redis 7+ shard channels. Cluster results are deduplicated across a bounded all-node fan-out and expose partial node failures.",
@@ -33884,6 +34366,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count subscribers for a bounded binary-safe list of Redis 7+ shard channels. Cluster counts are summed across a bounded all-node fan-out with partial failures exposed.",
@@ -34108,6 +34591,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Remove exact channels or patterns from an owner-isolated session while leaving its dedicated connection open. Close the session explicitly when finished.",
@@ -34293,6 +34777,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return one random key, or null when the selected database is empty.",
@@ -34355,7 +34840,12 @@
       "name": "redis_rename",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Rename a key and overwrite an existing destination. Requires full access; Cluster keys must share a slot.",
         "inputSchema": {
           "$defs": {
@@ -34462,7 +34952,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Rename a key only when the destination is absent. Requires full access; Cluster keys must share a slot.",
         "inputSchema": {
@@ -34571,7 +35064,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Restore a bounded DUMP payload only when the destination key is absent.",
         "inputSchema": {
@@ -34715,7 +35210,12 @@
       "name": "redis_restore_replace",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Restore a bounded DUMP payload and overwrite an existing destination. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -34858,7 +35358,12 @@
       "name": "redis_rpop",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Remove and return between 1 and 1000 binary-safe elements from the list tail. This is non-blocking; a missing or exhausted list returns found=false and no elements. Oversized returned values are explicitly omitted after the mutation. Requires full access and Redis 6.2 or newer.",
         "inputSchema": {
           "$defs": {
@@ -35010,7 +35515,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Push between 1 and 1000 binary-safe elements to a Redis list tail. The first argument is closest to the prior tail and the last argument becomes the new tail.",
         "inputSchema": {
@@ -35145,7 +35653,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add between 1 and 1000 binary-safe members to a Redis set.",
         "inputSchema": {
@@ -35281,6 +35791,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded non-blocking SCAN page. Pass page.continuation.cursor as cursor until page.complete is true.",
@@ -35443,6 +35954,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the number of members in a binary-safe Redis set key. Missing sets have cardinality zero and exists=false.",
@@ -35537,6 +36049,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Check a bounded SHA1 list in every Redis Cluster primary script cache. Standalone returns one result; Cluster keeps per-primary replies and partial failures explicit.",
@@ -35698,7 +36211,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently flush every Redis Cluster node script cache with an explicit SYNC or ASYNC mode. Partial node failures remain visible. Requires full access.",
         "inputSchema": {
@@ -35859,7 +36375,12 @@
       "name": "redis_script_kill",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Attempt SCRIPT KILL on every Redis Cluster primary. Redis only kills scripts that have not performed writes; per-primary outcomes are explicit. Requires full access.",
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -36008,7 +36529,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Load bounded binary-safe Lua source into every Redis Cluster node script cache, retaining per-node SHA1 replies and partial failures. Requires full access.",
         "inputSchema": {
@@ -36193,6 +36716,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Compute a binary-safe, output-budgeted Redis set difference across 1 to 1000 keys. Results are byte-sorted for deterministic structured output even though Redis sets are unordered. On Redis Cluster, every key must share a hash slot.",
@@ -36357,6 +36881,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count a binary-safe set difference across 1 to 1000 same-slot keys without materializing member payloads. An optional limit stops work once reached. Requires Redis 8.10 or newer.",
@@ -36507,7 +37032,12 @@
       "name": "redis_sdiffstore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with the difference of 1 to 1000 binary-safe source sets. Returns only the resulting cardinality; every key must share a Redis Cluster slot. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -36664,6 +37194,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read TIME, LASTSAVE, and ROLE as a compact server-state snapshot. Replication peer addresses and details are redacted. Requires Redis @fast +time +lastsave +role; read-only and node-local.",
@@ -36731,7 +37262,10 @@
       "output_policy": "budget_guarded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set a binary-safe Redis string with optional NX/XX, previous-value, and one typed expiration behavior.",
         "inputSchema": {
@@ -37129,7 +37663,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set one bit and return its previous value. The offset is capped so one call cannot extend a string beyond 16 MiB.",
         "inputSchema": {
@@ -37255,7 +37791,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Write at most 65536 binary-safe bytes at a bounded offset, with a 16 MiB maximum resulting extent.",
         "inputSchema": {
@@ -37374,6 +37912,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Compute a binary-safe, output-budgeted Redis set intersection across 1 to 1000 keys. Results are byte-sorted for deterministic structured output even though Redis sets are unordered. On Redis Cluster, every key must share a hash slot.",
@@ -37536,7 +38075,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently overwrite a destination with the intersection of 1 to 1000 binary-safe source sets. Returns only the resulting cardinality; every key must share a Redis Cluster slot. Requires full access.",
         "inputSchema": {
@@ -37693,6 +38235,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Check one binary-safe set member and distinguish a missing set from a non-member.",
@@ -37803,6 +38346,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read bounded structured SLOWLOG entries. Command arguments, client identity, future fields, and real cluster node addresses are redacted unless explicitly requested under Full access.",
@@ -38081,6 +38625,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count slow-log entries on every bounded Redis node without returning command arguments. Requires Redis @admin +slowlog|len; read-only and address-redacted.",
@@ -38226,7 +38771,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Clear slow-log history on every bounded Redis node. Requires Full access and Redis @admin +slowlog|reset; destructive to observability history and idempotent.",
         "inputSchema": {
@@ -38383,6 +38931,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read all Redis set members in deterministic byte order. Redis sets themselves are unordered. The configured output budget is enforced; use redis_sscan for large sets. Keys and members are binary-safe.",
@@ -38519,6 +39068,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Check 1 to 1000 binary-safe members in one Redis set. Results remain aligned one-to-one with the requested member order. Requires Redis 6.2 or newer.",
@@ -38681,6 +39231,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one explicitly bounded SORT_RO window from a list, set, or sorted set. BY/GET external-key patterns are rejected on Cluster.",
@@ -38906,7 +39457,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Sort one explicitly bounded window and overwrite a destination list. Source and destination must share a Cluster slot; BY/GET external-key patterns are rejected on Cluster.",
         "inputSchema": {
@@ -39105,7 +39659,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Publish one binary-safe message through Redis 7+ sharded Pub/Sub. In a cluster the channel is slot-routed; the receiver count is local to the routed node.",
         "inputSchema": {
@@ -39231,7 +39788,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently remove 1 to 1000 binary-safe members from a Redis set. Requires full access.",
         "inputSchema": {
@@ -39368,6 +39928,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded SSCAN page. Pass page.continuation.cursor as cursor until page.complete is true. Members are binary-safe and byte-sorted within each page for deterministic structured output; Redis sets and cursor traversal remain unordered and may repeat members.",
@@ -39595,6 +40156,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Open an owner-isolated Redis 7+ sharded Pub/Sub session. Cluster subscriptions route by channel slot; the dedicated connection and message buffer are quota-bound.",
@@ -39762,6 +40325,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a Redis string length in bytes. Missing keys have length zero.",
@@ -39824,6 +40388,8 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Open an owner-isolated session on one or more binary-safe global Pub/Sub channels. The dedicated connection and message buffer are quota-bound and expire when idle.",
@@ -39991,6 +40557,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Compute a binary-safe, output-budgeted Redis set union across 1 to 1000 keys. Results are byte-sorted for deterministic structured output even though Redis sets are unordered. On Redis Cluster, every key must share a hash slot.",
@@ -40155,6 +40722,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count a binary-safe set union across 1 to 1000 same-slot keys without returning member payloads. Exact and HyperLogLog-based approximate modes support an optional stopping limit. Requires Redis 8.10 or newer.",
@@ -40311,7 +40879,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently overwrite a destination with the union of 1 to 1000 binary-safe source sets. Returns only the resulting cardinality; every key must share a Redis Cluster slot. Requires full access.",
         "inputSchema": {
@@ -40465,7 +41036,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Atomically swap two distinct database numbers on a standalone Redis target. Requires Full access and Redis @keyspace +swapdb; destructive to logical key placement, service-impacting, and Standalone-only.",
         "inputSchema": {
@@ -40531,7 +41105,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Update the last-access time for between 1 and 1000 Redis keys.",
         "inputSchema": {
@@ -40600,7 +41177,12 @@
       "name": "redis_transaction",
       "output_policy": "budget_guarded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Run one bounded command list atomically inside MULTI/EXEC on a dedicated connection, optionally watching keys for conflicting writes. Nested commands pass the same classification policy as redis_command; transaction, session, blocking, script, and admin forms stay rejected. The outcome is explicit: committed with aligned per-command results, aborted by a watched-key conflict, or rejected at queue time with nothing executed.",
         "inputSchema": {
           "$defs": {
@@ -40801,7 +41383,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Append one sample to a time series, creating it on demand. Timestamps are exact integer milliseconds or `*` for the server clock.",
         "inputSchema": {
@@ -41022,7 +41607,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Change retention, chunk size, duplicate policy, ignore deltas, or replace the whole label set of an existing time series. Requires full access because shrinking retention trims stored samples and the label set is replaced, not merged.",
         "inputSchema": {
@@ -41191,7 +41779,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Create an empty RedisTimeSeries key with optional retention, encoding, chunk, duplicate-policy, label, and ignore configuration.",
         "inputSchema": {
@@ -41396,7 +41987,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Attach a downsampling compaction rule from a source series into an existing destination series.",
         "inputSchema": {
@@ -41506,7 +42100,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Subtract a value from the latest sample of a counter-style time series, creating the series on demand.",
         "inputSchema": {
@@ -41727,7 +42324,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete every sample inside an inclusive timestamp range. Requires full access and RedisTimeSeries 1.6 or newer.",
         "inputSchema": {
@@ -41798,7 +42398,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Remove the compaction rule between a source and destination series. Requires full access; the destination series and its samples are kept.",
         "inputSchema": {
@@ -41868,6 +42471,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read the most recent sample of one time series.",
@@ -41961,7 +42565,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add a value to the latest sample of a counter-style time series, creating the series on demand.",
         "inputSchema": {
@@ -42184,6 +42791,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read retention, chunk, duplicate-policy, label, source, and compaction-rule metadata for one time series.",
@@ -42244,7 +42852,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Append up to 100 samples across one or more existing series in one call. Per-sample failures are reported in-band while the remaining samples still apply; on Redis Cluster every key must hash to one slot.",
         "inputSchema": {
@@ -42385,6 +42996,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read the most recent sample from every series matching the label filters. On Redis Cluster this tool is unavailable because it would only observe one node.",
@@ -42545,6 +43157,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read bounded ascending sample pages from every series matching the label filters, optionally aggregated or grouped. On Redis Cluster this tool is unavailable because it would only observe one node.",
@@ -42859,6 +43472,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read bounded descending sample pages from every series matching the label filters, optionally aggregated or grouped. On Redis Cluster this tool is unavailable because it would only observe one node.",
@@ -43173,6 +43787,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "List time-series keys whose labels match every filter expression. On Redis Cluster this tool is unavailable because it would only observe one node.",
@@ -43269,6 +43884,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a bounded page of samples or aggregation buckets from oldest to newest. Continuation metadata carries the next `from_timestamp` when more samples remain.",
@@ -43582,6 +44198,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a bounded page of samples or aggregation buckets from newest to oldest. Continuation metadata carries the next `to_timestamp` when more samples remain.",
@@ -43895,6 +44512,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a key TTL in seconds, including whether it is missing or persistent.",
@@ -43992,6 +44610,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read the Redis data type of a key.",
@@ -44078,7 +44697,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Asynchronously unlink one or more Redis keys. Requires full access.",
         "inputSchema": {
@@ -44146,7 +44768,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add or update one binary-safe vector-set element using typed numeric values or a little-endian FP32 blob.",
         "inputSchema": {
@@ -44353,6 +44978,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the number of elements in a Redis vector set.",
@@ -44426,6 +45052,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the vector dimension configured for a Redis vector set.",
@@ -44499,6 +45126,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Decode one binary Redis hash field as a bounded little-endian FLOAT32 or FLOAT64 numeric vector.",
@@ -44620,7 +45248,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Encode a numeric FLOAT32 or FLOAT64 vector into deterministic little-endian bytes and store it in one Redis hash field.",
         "inputSchema": {
@@ -44748,6 +45379,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one vector-set embedding as exact decimal tokens or a binary-safe packed FP32 blob.",
@@ -44891,6 +45523,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read and parse the JSON attributes associated with one vector-set element.",
@@ -44983,6 +45616,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return normalized bounded metadata for one Redis vector set.",
@@ -45059,6 +45693,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Check whether one binary-safe element exists in a Redis vector set.",
@@ -45150,6 +45785,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Inspect the bounded HNSW neighbors of one vector-set element, optionally including scores.",
@@ -45249,6 +45885,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return one member or a bounded positive/negative-count sample from a Redis vector set.",
@@ -45367,6 +46004,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return a bounded lexicographical range of binary-safe vector-set members.",
@@ -45516,7 +46154,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently remove one binary-safe vector-set element. Requires full access.",
         "inputSchema": {
@@ -45606,7 +46247,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Replace or remove the JSON attributes associated with one vector-set element.",
         "inputSchema": {
@@ -45701,6 +46344,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Run one bounded vector similarity search by element, numeric values, or packed FP32 data, with typed search controls.",
@@ -45929,6 +46573,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Report how many replicas currently acknowledge this dedicated connection's write position, waiting a finite, server-capped time for the requested count. The call runs on a fresh connection with no prior writes, so it measures replica acknowledgement without implying durability for writes issued elsewhere.",
@@ -46012,6 +46657,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Report how many local and replica append-only files cover this dedicated connection's write position, waiting a finite, server-capped time for the requested counts. The call runs on a fresh connection with no prior writes, so it measures AOF acknowledgement without implying durability for writes issued elsewhere. Requires Redis 7.2 with AOF enabled.",
@@ -46116,7 +46762,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Acknowledge an explicit bounded set of pending stream IDs.",
         "inputSchema": {
@@ -46265,7 +46913,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Acknowledge and permanently delete a bounded set of stream entries under an explicit reference policy. Requires full access.",
         "inputSchema": {
@@ -46412,7 +47063,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Append one binary-safe stream entry, optionally using bounded MAXLEN or MINID trimming.",
         "inputSchema": {
@@ -46678,7 +47332,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Claim one bounded pending-entry scan page and return the server continuation ID.",
         "inputSchema": {
@@ -46957,7 +47614,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Claim an explicit bounded set of pending IDs. Supports JUSTID and preserves claimed IDs if returned fields exceed the payload ceiling.",
         "inputSchema": {
@@ -47253,7 +47913,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete an explicit bounded set of stream IDs. Requires full access.",
         "inputSchema": {
@@ -47374,7 +48037,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete a bounded set of stream entries under an explicit consumer-group reference policy. Requires full access.",
         "inputSchema": {
@@ -47499,7 +48165,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Create a consumer group at an explicit start position, optionally creating the stream.",
         "inputSchema": {
@@ -47688,7 +48357,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Explicitly create one consumer in an existing stream group.",
         "inputSchema": {
@@ -47812,7 +48483,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently delete a consumer and remove its pending entries from the group PEL. Requires full access.",
         "inputSchema": {
@@ -47938,7 +48612,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently destroy a consumer group and its pending state. Requires full access.",
         "inputSchema": {
@@ -48051,7 +48728,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Set the last-delivered position for an existing consumer group.",
         "inputSchema": {
@@ -48235,6 +48914,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read structured consumer metadata for one stream group.",
@@ -48400,6 +49080,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read structured consumer-group metadata for a stream.",
@@ -48552,6 +49233,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read structured stream metadata, including binary-safe first and last entries.",
@@ -48771,6 +49453,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a stream length and distinguish a missing key from an empty stream.",
@@ -48862,7 +49545,12 @@
       "name": "redis_xnack",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Release a bounded set of claimed messages back to a consumer group's pending-entry list. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -49014,6 +49702,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read either the fixed XPENDING summary or one bounded pending-entry range.",
@@ -49385,6 +50074,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded page of stream entries with binary-safe fields and an exclusive continuation ID.",
@@ -49682,6 +50372,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one finite, input-bounded page from one or more streams. Optional blocking must finish before the library command timeout.",
@@ -49953,7 +50644,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Read one finite consumer-group page. Large field payloads are omitted after success while entry IDs remain visible.",
         "inputSchema": {
@@ -50293,6 +50987,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded page of stream entries with binary-safe fields and an exclusive continuation ID.",
@@ -50588,7 +51283,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently trim a stream by MAXLEN or MINID. Requires full access.",
         "inputSchema": {
@@ -50855,7 +51553,9 @@
       "protocol": {
         "annotations": {
           "destructiveHint": false,
-          "idempotentHint": true
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Add or update 1 to 1000 binary-safe sorted-set members. Scores may be JSON numbers or exact finite decimal strings.",
         "inputSchema": {
@@ -51051,6 +51751,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Return the number of members in a binary-safe Redis sorted-set key. Missing sorted sets have cardinality zero and exists=false.",
@@ -51146,6 +51847,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count members within explicit inclusive, exclusive, or infinite score bounds. Missing sorted sets return exists=false and count zero.",
@@ -51417,7 +52119,12 @@
       "name": "redis_zdiffstore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with the difference of 1 to 1000 binary-safe source sorted sets. Returns only the destination cardinality; every key must share a Redis Cluster slot. Requires Redis 6.2+ and full access.",
         "inputSchema": {
           "$defs": {
@@ -51593,7 +52300,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "destructiveHint": false
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Increment one binary-safe sorted-set member by an exact finite decimal and return Redis's canonical score string.",
         "inputSchema": {
@@ -51717,6 +52427,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Count the intersection of 1 to 1000 binary-safe, same-slot sorted-set keys without materializing members or scores. An optional limit stops work once reached. Requires Redis 7 or newer.",
@@ -51867,7 +52578,12 @@
       "name": "redis_zinterstore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with the intersection of 1 to 1000 binary-safe sorted sets. Sources support finite score weights and sum/min/max aggregation, plus count on Redis 8.8+. Returns only destination cardinality; every key must share a Redis Cluster slot. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -52085,6 +52801,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read 1 to 1000 binary-safe member scores as canonical strings instead of JSON numbers. Results remain aligned with request order and distinguish missing members from a missing sorted set. Requires Redis 6.2 or newer.",
@@ -52249,7 +52966,12 @@
       "name": "redis_zpopmax",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently remove and return up to 1000 binary-safe members with the highest scores. Scores are returned as canonical strings instead of JSON numbers. Oversized returned members are explicitly omitted after the mutation. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -52402,7 +53124,12 @@
       "name": "redis_zpopmin",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently remove and return up to 1000 binary-safe members with the lowest scores. Scores are returned as canonical strings instead of JSON numbers. Oversized returned members are explicitly omitted after the mutation. Requires full access.",
         "inputSchema": {
           "$defs": {
@@ -52559,6 +53286,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded rank, score, or binary lexicographic range from a Redis sorted set. Inclusive, exclusive, and infinite bounds are explicit. `rev` changes output order without reversing natural min/max inputs. Follow page.continuation.start for rank pages or page.continuation.offset for score/lex pages. Scores are returned as canonical strings instead of JSON numbers.",
@@ -53302,7 +54030,12 @@
       "name": "redis_zrangestore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with an explicitly bounded rank, score, or binary lexicographic range from one sorted set. Source and destination must share a Redis Cluster slot. Requires Redis 6.2+ and full access.",
         "inputSchema": {
           "$defs": {
@@ -53964,6 +54697,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a binary-safe member's zero-based rank from lowest to highest score and distinguish a missing sorted set from a missing member.",
@@ -54084,7 +54818,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently remove 1 to 1000 binary-safe members from a Redis sorted set. Requires full access.",
         "inputSchema": {
@@ -54218,7 +54955,10 @@
       "output_policy": "intrinsically_bounded",
       "protocol": {
         "annotations": {
-          "idempotentHint": true
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
         },
         "description": "Permanently remove every member within explicit inclusive, exclusive, or infinite score bounds. Requires full access.",
         "inputSchema": {
@@ -54489,6 +55229,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read a binary-safe member's zero-based rank from highest to lowest score and distinguish a missing sorted set from a missing member.",
@@ -54612,6 +55353,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one bounded ZSCAN page. Pass page.continuation.cursor as cursor until page.complete is true. Keys and members are binary-safe, and scores are returned as canonical strings instead of JSON numbers.",
@@ -54834,6 +55576,7 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": true,
           "readOnlyHint": true
         },
         "description": "Read one binary-safe member score as a canonical string instead of a JSON number and distinguish a missing sorted set from a missing member.",
@@ -54947,7 +55690,12 @@
       "name": "redis_zunionstore",
       "output_policy": "intrinsically_bounded",
       "protocol": {
-        "annotations": {},
+        "annotations": {
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
         "description": "Permanently overwrite a destination with the union of 1 to 1000 binary-safe sorted sets. Sources support finite score weights and sum/min/max aggregation, plus count on Redis 8.8+. Returns only destination cardinality; every key must share a Redis Cluster slot. Requires full access.",
         "inputSchema": {
           "$defs": {
